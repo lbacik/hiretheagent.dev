@@ -26,6 +26,8 @@ import {
   Check,
   X,
   AlertTriangle,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { WorkflowSimulationHUD } from "./WorkflowSimulationHUD";
 
@@ -66,6 +68,11 @@ interface ZoomedDiagramSpec {
   desc?: string;
   kind?: "ecosystem";
 }
+
+const MIN_DIAGRAM_ZOOM = 100;
+const MAX_DIAGRAM_ZOOM = 240;
+const DIAGRAM_ZOOM_STEP = 20;
+const TARGET_ZOOMED_WIDTH_PX = 1640;
 
 function GithubIcon({ className = "w-3 h-3 fill-current" }: { className?: string }) {
   return (
@@ -221,7 +228,26 @@ export function InteractiveWorkflow() {
   const workflowContainerRef = useRef<HTMLDivElement>(null);
   const stagesSectionRef = useRef<HTMLDivElement>(null);
   const zoomDialogRef = useRef<HTMLDialogElement>(null);
+  const zoomViewportRef = useRef<HTMLDivElement>(null);
+  const panStateRef = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
+  });
   const [zoomedDiagram, setZoomedDiagram] = useState<ZoomedDiagramSpec | null>(null);
+  const [diagramZoom, setDiagramZoom] = useState(130);
+  const [initialDiagramZoom, setInitialDiagramZoom] = useState(130);
+  const [isPanning, setIsPanning] = useState(false);
+
+  const clampDiagramZoom = (next: number) =>
+    Math.min(MAX_DIAGRAM_ZOOM, Math.max(MIN_DIAGRAM_ZOOM, next));
+
+  const openZoomedDiagram = (spec: ZoomedDiagramSpec) => {
+    setZoomedDiagram(spec);
+  };
 
   useEffect(() => {
     const dialog = zoomDialogRef.current;
@@ -230,9 +256,41 @@ export function InteractiveWorkflow() {
       if (!dialog.open) {
         dialog.showModal();
       }
+      requestAnimationFrame(() => {
+        const vp = zoomViewportRef.current;
+        if (vp) {
+          const computedZoom =
+            vp.clientWidth > 0
+              ? Math.min(
+                  150,
+                  Math.max(
+                    MIN_DIAGRAM_ZOOM,
+                    Math.round((TARGET_ZOOMED_WIDTH_PX / vp.clientWidth) * 10) * 10,
+                  ),
+                )
+              : 130;
+          setInitialDiagramZoom(computedZoom);
+          setDiagramZoom(computedZoom);
+          vp.scrollLeft = 0;
+          vp.scrollTop = 0;
+        }
+      });
     } else if (dialog.open) {
       dialog.close();
     }
+  }, [zoomedDiagram]);
+
+  useEffect(() => {
+    const vp = zoomViewportRef.current;
+    if (!vp || !zoomedDiagram) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 10 : -10;
+      setDiagramZoom((z) => clampDiagramZoom(z + delta));
+    };
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
   }, [zoomedDiagram]);
 
   const handleZoomDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
@@ -247,6 +305,66 @@ export function InteractiveWorkflow() {
       e.clientX <= rect.left + rect.width;
     if (!isInside) {
       dialog.close();
+    }
+  };
+
+  const handleZoomDialogKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      setDiagramZoom((z) => clampDiagramZoom(z + DIAGRAM_ZOOM_STEP));
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      setDiagramZoom((z) => clampDiagramZoom(z - DIAGRAM_ZOOM_STEP));
+    } else if (e.key === "0") {
+      e.preventDefault();
+      setDiagramZoom(MIN_DIAGRAM_ZOOM);
+    }
+  };
+
+  const handleViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const vp = zoomViewportRef.current;
+    if (!vp) return;
+    if (vp.scrollWidth <= vp.clientWidth && vp.scrollHeight <= vp.clientHeight) return;
+    panStateRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: vp.scrollLeft,
+      scrollTop: vp.scrollTop,
+    };
+  };
+
+  const handleViewportPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = panStateRef.current;
+    if (!state.active) return;
+    const vp = zoomViewportRef.current;
+    if (!vp) return;
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    if (!state.moved && Math.hypot(dx, dy) > 5) {
+      state.moved = true;
+      setIsPanning(true);
+    }
+    if (state.moved) {
+      vp.scrollLeft = state.scrollLeft - dx;
+      vp.scrollTop = state.scrollTop - dy;
+    }
+  };
+
+  const endViewportPan = () => {
+    if (panStateRef.current.active) {
+      panStateRef.current.active = false;
+      setIsPanning(false);
+    }
+  };
+
+  const handleViewportClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (panStateRef.current.moved) {
+      panStateRef.current.moved = false;
+      e.preventDefault();
+      e.stopPropagation();
     }
   };
 
@@ -390,7 +508,7 @@ export function InteractiveWorkflow() {
               <button
                 type="button"
                 onClick={() =>
-                  setZoomedDiagram({
+                  openZoomedDiagram({
                     src: "/charts/tools-landscape-en.svg",
                     kind: "ecosystem",
                     title:
@@ -878,7 +996,7 @@ export function InteractiveWorkflow() {
                   {activeStep === 0 && <IdeaMockSimulation />}
                   {activeStep === 1 && <PlanningMockSimulation />}
                   {activeStep === 2 && (
-                    <ImplementationMockSimulation onOpenDiagram={(diag) => setZoomedDiagram(diag)} />
+                    <ImplementationMockSimulation onOpenDiagram={openZoomedDiagram} />
                   )}
                   {activeStep === 3 && (
                     <ReviewMockSimulation
@@ -958,13 +1076,14 @@ export function InteractiveWorkflow() {
         aria-labelledby="zoomed-diagram-title"
         onClose={() => setZoomedDiagram(null)}
         onClick={handleZoomDialogClick}
-        className="m-auto max-w-[min(95vw,calc(80vh*1680/1016+2.5rem))] w-full max-h-[92vh] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-0 overflow-hidden backdrop:bg-slate-950/85 backdrop:backdrop-blur-md open:flex open:flex-col"
+        onKeyDown={handleZoomDialogKeyDown}
+        className="m-auto w-[96vw] max-w-[1840px] h-[94vh] max-h-[94vh] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-0 overflow-hidden backdrop:bg-slate-950/85 backdrop:backdrop-blur-md open:flex open:flex-col"
       >
         {zoomedDiagram && (
           <>
             {/* Modal Top Bar */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-slate-950 text-white border-b border-slate-800 shrink-0">
-              <div className="min-w-0 pr-3">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 sm:py-3 bg-slate-950 text-white border-b border-slate-800 shrink-0">
+              <div className="min-w-0 pr-2">
                 <h1
                   id="zoomed-diagram-title"
                   className="font-display font-bold text-sm sm:text-base text-white truncate"
@@ -972,37 +1091,117 @@ export function InteractiveWorkflow() {
                   {zoomedDiagram.title}
                 </h1>
                 {zoomedDiagram.desc && (
-                  <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
+                  <p className="hidden sm:block text-[11px] font-mono text-slate-400 truncate mt-0.5">
                     {zoomedDiagram.desc}
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => zoomDialogRef.current?.close()}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
-                title="Close (Esc)"
-                aria-label="Close zoomed diagram"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center gap-2 shrink-0 font-mono text-xs">
+                {/* Interactive Zoom Toolbar */}
+                <div
+                  role="group"
+                  aria-label="Diagram zoom controls"
+                  className="inline-flex items-center rounded-lg bg-slate-900 border border-slate-700 p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDiagramZoom((z) => clampDiagramZoom(z - DIAGRAM_ZOOM_STEP))
+                    }
+                    disabled={diagramZoom <= MIN_DIAGRAM_ZOOM}
+                    className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                    title="Zoom out (-)"
+                    aria-label="Zoom out"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-2 text-[11px] font-semibold text-slate-200 tabular-nums select-none min-w-[3.25rem] text-center">
+                    {diagramZoom}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDiagramZoom((z) => clampDiagramZoom(z + DIAGRAM_ZOOM_STEP))
+                    }
+                    disabled={diagramZoom >= MAX_DIAGRAM_ZOOM}
+                    className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                    title="Zoom in (+)"
+                    aria-label="Zoom in"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDiagramZoom((z) =>
+                        z === MIN_DIAGRAM_ZOOM
+                          ? Math.max(140, initialDiagramZoom)
+                          : MIN_DIAGRAM_ZOOM,
+                      )
+                    }
+                    className="ml-0.5 px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer border-l border-slate-800"
+                    title={
+                      diagramZoom === MIN_DIAGRAM_ZOOM
+                        ? `Zoom to ${Math.max(140, initialDiagramZoom)}%`
+                        : "Fit width (0)"
+                    }
+                  >
+                    {diagramZoom === MIN_DIAGRAM_ZOOM
+                      ? `${Math.max(140, initialDiagramZoom)}%`
+                      : "Fit"}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => zoomDialogRef.current?.close()}
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  title="Close (Esc)"
+                  aria-label="Close zoomed diagram"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            {/* Modal Diagram View */}
-            <div className="p-3 sm:p-5 overflow-auto flex-1 flex items-center justify-center bg-slate-950/60 min-h-[300px]">
-              {zoomedDiagram.kind === "ecosystem" ? (
-                <ToolsLandscapeSvg
-                  idPrefix="eco-zoom"
-                  className="w-full max-w-[calc(80vh*1680/1016)] h-auto rounded-lg shadow-md bg-[#f6f8fb]"
-                />
-              ) : (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={zoomedDiagram.src}
-                  alt={zoomedDiagram.title}
-                  className="w-full max-h-[80vh] h-auto object-contain rounded-lg shadow-md"
-                />
-              )}
+
+            {/* Modal Diagram Viewport (scrollable + drag-to-pan) */}
+            <div
+              ref={zoomViewportRef}
+              onPointerDown={handleViewportPointerDown}
+              onPointerMove={handleViewportPointerMove}
+              onPointerUp={endViewportPan}
+              onPointerCancel={endViewportPan}
+              onPointerLeave={endViewportPan}
+              onClickCapture={handleViewportClickCapture}
+              className={`p-2 sm:p-4 overflow-auto flex-1 flex bg-slate-950/60 select-none ${
+                diagramZoom > MIN_DIAGRAM_ZOOM
+                  ? isPanning
+                    ? "cursor-grabbing"
+                    : "cursor-grab"
+                  : ""
+              }`}
+            >
+              <div
+                className="m-auto shrink-0 transition-[width] duration-150 ease-out"
+                style={{ width: `${diagramZoom}%` }}
+              >
+                {zoomedDiagram.kind === "ecosystem" ? (
+                  <ToolsLandscapeSvg
+                    idPrefix="eco-zoom"
+                    className="w-full h-auto block rounded-lg shadow-md bg-[#f6f8fb]"
+                  />
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={zoomedDiagram.src}
+                    alt={zoomedDiagram.title}
+                    draggable={false}
+                    className="w-full h-auto block rounded-lg shadow-md"
+                  />
+                )}
+              </div>
             </div>
           </>
         )}
