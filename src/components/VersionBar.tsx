@@ -98,6 +98,11 @@ export function VersionBarRow({
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${release.fresh ? "bg-emerald-500" : "bg-slate-400"}`}
           />
           <span className="truncate">{agent}</span>
+          {agent === "coding-agent" && (
+            <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+              Beta
+            </span>
+          )}
           <span className="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-1.5 py-px font-semibold text-slate-900">
             {release.name}
           </span>
