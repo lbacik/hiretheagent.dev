@@ -16,9 +16,9 @@ function GithubIcon({ className = "w-3.5 h-3.5 fill-current" }: { className?: st
 // focuses the email input, and briefly pulses the form's ring.
 export function Roadmap() {
   return (
-    <section id="roadmap" className="mt-16 sm:mt-24 max-w-5xl mx-auto scroll-mt-28 text-left">
+    <section id="roadmap" className="mt-16 sm:mt-24 max-w-5xl mx-auto scroll-mt-36 text-left">
       {/* Anchor alias for backward compatibility */}
-      <span id="soon" className="scroll-mt-28 -top-28 relative block" aria-hidden="true" />
+      <span id="soon" className="scroll-mt-36 -top-36 relative block" aria-hidden="true" />
 
       {/* Section Header */}
       <div className="text-center mb-6 sm:mb-8">

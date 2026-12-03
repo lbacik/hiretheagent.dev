@@ -1,13 +1,14 @@
 "use client";
 
-// Client half of the Change log section: filter chips (All / Features /
-// Fixes) and paging by 12 from the single fetched payload, with no further
-// requests. Fed by the server ChangeLog with the already-flattened rows.
+// Client half of a single agent column in the Change log section: filter chips
+// (All / Features / Fixes) and paging by 12 from that repository's fetched
+// payload, with no further requests. Fed by the server ChangeLog with the
+// already-flattened rows.
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
-  ALL_RELEASES_URL,
+  allReleasesUrl,
   CHANGE_LOG_FILTERS,
   CHANGE_LOG_PAGE_SIZE,
   filterChangeLogRows,
@@ -16,7 +17,11 @@ import {
   type ChangeLogFilter,
   type ChangeLogRow,
 } from "@/lib/change-log";
-import { formatReleaseDate } from "@/lib/releases";
+import {
+  agentRepoUrl,
+  formatReleaseDate,
+  type AgentRepo,
+} from "@/lib/releases";
 import { ChangeTitle } from "./ChangeTitle";
 
 const BADGE: Record<string, string> = {
@@ -31,7 +36,15 @@ const LABEL: Record<string, string> = {
   "Other changes": "Other",
 };
 
-export function ChangeLogFeed({ rows }: { rows: ChangeLogRow[] }) {
+export function ChangeLogFeed({
+  agent,
+  currentReleaseName,
+  rows,
+}: {
+  agent: AgentRepo;
+  currentReleaseName?: string;
+  rows: ChangeLogRow[];
+}) {
   const [filter, setFilter] = useState<ChangeLogFilter>("All");
   const [limit, setLimit] = useState(CHANGE_LOG_PAGE_SIZE);
 
@@ -40,7 +53,27 @@ export function ChangeLogFeed({ rows }: { rows: ChangeLogRow[] }) {
   const left = remainingChangeLogCount(filtered, limit);
 
   return (
-    <div className="text-left" data-changelog-feed>
+    <div className="text-left min-w-0" data-changelog-feed={agent}>
+      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200/80">
+        <a
+          href={agentRepoUrl(agent)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors min-w-0"
+        >
+          <span className="truncate">{agent}</span>
+          <ArrowUpRight
+            className="w-3.5 h-3.5 text-slate-400 shrink-0"
+            aria-hidden="true"
+          />
+        </a>
+        {currentReleaseName && (
+          <span className="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-1.5 py-px text-xs font-mono font-semibold text-slate-900">
+            {currentReleaseName}
+          </span>
+        )}
+      </div>
+
       <div className="flex items-center gap-1.5 mb-3">
         {CHANGE_LOG_FILTERS.map((entry) => (
           <button
@@ -63,57 +96,63 @@ export function ChangeLogFeed({ rows }: { rows: ChangeLogRow[] }) {
       </div>
 
       <ul className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm">
-        {shown.map((row, i) => {
-          const previous = shown[i - 1];
-          const newRelease = i === 0 || previous?.releaseTag !== row.releaseTag;
-          return (
-            <li key={row.key}>
-              {newRelease && (
-                <div className="flex items-center gap-2 bg-slate-50 px-4 py-1.5 text-[11px] font-mono text-slate-500">
-                  <a
-                    href={row.releaseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-slate-800 hover:text-blue-600"
-                  >
-                    {row.releaseName}
-                  </a>
-                  <span>{formatReleaseDate(row.releaseCreatedAt)}</span>
-                </div>
-              )}
-              {row.kind === "maintenance" && (
-                <p className="px-4 py-2.5 text-sm text-slate-500 italic">
-                  Maintenance release, no user-facing changes.
-                </p>
-              )}
-              {row.kind === "fallback" && (
-                <p className="px-4 py-2.5 text-sm text-slate-700 whitespace-pre-line">
-                  {row.text}
-                </p>
-              )}
-              {row.kind === "change" && (
-                <div className="flex items-start gap-3 px-4 py-2.5">
-                  <span
-                    className={`mt-0.5 shrink-0 w-16 text-center rounded border px-1 py-px text-[10px] font-mono ${BADGE[row.category] ?? BADGE["Other changes"]}`}
-                  >
-                    {LABEL[row.category] ?? row.category}
-                  </span>
-                  <span className="text-sm text-slate-700">
-                    <ChangeTitle title={row.title} />
-                  </span>
-                  <a
-                    href={row.prUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-auto shrink-0 font-mono text-xs text-slate-400 hover:text-blue-600"
-                  >
-                    #{row.prNumber}
-                  </a>
-                </div>
-              )}
-            </li>
-          );
-        })}
+        {shown.length === 0 ? (
+          <li className="px-4 py-4 text-sm text-slate-500 italic">
+            No {filter.toLowerCase()} recorded yet.
+          </li>
+        ) : (
+          shown.map((row, i) => {
+            const previous = shown[i - 1];
+            const newRelease = i === 0 || previous?.releaseTag !== row.releaseTag;
+            return (
+              <li key={row.key}>
+                {newRelease && (
+                  <div className="flex items-center gap-2 bg-slate-50 px-4 py-1.5 text-[11px] font-mono text-slate-500">
+                    <a
+                      href={row.releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-slate-800 hover:text-blue-600"
+                    >
+                      {row.releaseName}
+                    </a>
+                    <span>{formatReleaseDate(row.releaseCreatedAt)}</span>
+                  </div>
+                )}
+                {row.kind === "maintenance" && (
+                  <p className="px-4 py-2.5 text-sm text-slate-500 italic">
+                    Maintenance release, no user-facing changes.
+                  </p>
+                )}
+                {row.kind === "fallback" && (
+                  <p className="px-4 py-2.5 text-sm text-slate-700 whitespace-pre-line break-words">
+                    {row.text}
+                  </p>
+                )}
+                {row.kind === "change" && (
+                  <div className="flex items-start gap-3 px-4 py-2.5">
+                    <span
+                      className={`mt-0.5 shrink-0 w-16 text-center rounded border px-1 py-px text-[10px] font-mono ${BADGE[row.category] ?? BADGE["Other changes"]}`}
+                    >
+                      {LABEL[row.category] ?? row.category}
+                    </span>
+                    <span className="min-w-0 break-words text-sm text-slate-700">
+                      <ChangeTitle title={row.title} />
+                    </span>
+                    <a
+                      href={row.prUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-auto shrink-0 font-mono text-xs text-slate-400 hover:text-blue-600"
+                    >
+                      #{row.prNumber}
+                    </a>
+                  </div>
+                )}
+              </li>
+            );
+          })
+        )}
       </ul>
 
       <div className="mt-3 flex items-center justify-between text-xs font-mono">
@@ -130,7 +169,7 @@ export function ChangeLogFeed({ rows }: { rows: ChangeLogRow[] }) {
           <span />
         )}
         <a
-          href={ALL_RELEASES_URL}
+          href={allReleasesUrl(agent)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center text-slate-500 hover:text-slate-700"

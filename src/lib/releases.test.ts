@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  AGENT_REPOS,
+  agentRepoUrl,
+  allReleasesUrl,
   formatReleaseDate,
   getCurrentRelease,
   getStableReleases,
   isFreshRelease,
   RELEASES_REVALIDATE_SECONDS,
-  RELEASES_URL,
+  releasesApiUrl,
   type GitHubReleasePayload,
   type StableRelease,
 } from "./releases";
@@ -45,19 +48,46 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("getStableReleases request", () => {
-  it("calls /releases?per_page=100 with a one-hour fetch Data Cache", async () => {
-    stubFetch(new Response("[]", { status: 200 }));
-    await getStableReleases();
-    expect(fetch).toHaveBeenCalledOnce();
-    expect(fetch).toHaveBeenCalledWith(RELEASES_URL, {
-      next: { revalidate: RELEASES_REVALIDATE_SECONDS },
-    });
-    expect(RELEASES_URL).toBe(
+describe("AGENT_REPOS and URLs", () => {
+  it("lists simple-coding-agent first and coding-agent second", () => {
+    expect(AGENT_REPOS).toEqual(["simple-coding-agent", "coding-agent"]);
+  });
+
+  it("builds repository, all-releases, and API URLs per agent", () => {
+    expect(agentRepoUrl("simple-coding-agent")).toBe(
+      "https://github.com/lbacik/simple-coding-agent",
+    );
+    expect(agentRepoUrl("coding-agent")).toBe(
+      "https://github.com/lbacik/coding-agent",
+    );
+    expect(allReleasesUrl("simple-coding-agent")).toBe(
+      "https://github.com/lbacik/simple-coding-agent/releases",
+    );
+    expect(allReleasesUrl("coding-agent")).toBe(
+      "https://github.com/lbacik/coding-agent/releases",
+    );
+    expect(releasesApiUrl("simple-coding-agent")).toBe(
       "https://api.github.com/repos/lbacik/simple-coding-agent/releases?per_page=100",
     );
-    expect(RELEASES_REVALIDATE_SECONDS).toBe(3600);
+    expect(releasesApiUrl("coding-agent")).toBe(
+      "https://api.github.com/repos/lbacik/coding-agent/releases?per_page=100",
+    );
   });
+});
+
+describe("getStableReleases request", () => {
+  it.each(AGENT_REPOS)(
+    "calls %s /releases?per_page=100 with a one-hour fetch Data Cache",
+    async (agent) => {
+      stubFetch(new Response("[]", { status: 200 }));
+      await getStableReleases(agent);
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(fetch).toHaveBeenCalledWith(releasesApiUrl(agent), {
+        next: { revalidate: RELEASES_REVALIDATE_SECONDS },
+      });
+      expect(RELEASES_REVALIDATE_SECONDS).toBe(3600);
+    },
+  );
 });
 
 describe("getStableReleases selection", () => {
@@ -72,7 +102,9 @@ describe("getStableReleases selection", () => {
         { status: 200 },
       ),
     );
-    expect((await getStableReleases()).map((r) => r.tagName)).toEqual(["v0.3.0"]);
+    expect((await getStableReleases("simple-coding-agent")).map((r) => r.tagName)).toEqual([
+      "v0.3.0",
+    ]);
   });
 
   it("orders by semver, never by date", async () => {
@@ -85,7 +117,7 @@ describe("getStableReleases selection", () => {
         { status: 200 },
       ),
     );
-    expect((await getStableReleases()).map((r) => r.tagName)).toEqual([
+    expect((await getStableReleases("coding-agent")).map((r) => r.tagName)).toEqual([
       "v0.10.0",
       "v0.9.0",
     ]);
@@ -97,7 +129,9 @@ describe("getStableReleases selection", () => {
         status: 200,
       }),
     );
-    expect(await getStableReleases()).toMatchObject([{ tagName: "v0.3.0", name: "v0.3.0" }]);
+    expect(await getStableReleases("coding-agent")).toMatchObject([
+      { tagName: "v0.3.0", name: "v0.3.0" },
+    ]);
   });
 });
 
@@ -116,7 +150,7 @@ describe("getStableReleases failure paths", () => {
     ],
   ])("yields an empty list on %s", async (_label, stub) => {
     stubFetch(stub);
-    await expect(getStableReleases()).resolves.toEqual([]);
+    await expect(getStableReleases("simple-coding-agent")).resolves.toEqual([]);
   });
 });
 

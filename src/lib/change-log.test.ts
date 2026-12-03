@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  allReleasesUrl,
   buildChangeLogRows,
   CHANGE_LOG_PAGE_SIZE,
   filterChangeLogRows,
@@ -130,6 +131,15 @@ describe("buildChangeLogRows", () => {
 
   it("yields no rows for an empty list", () => {
     expect(buildChangeLogRows([])).toEqual([]);
+  });
+
+  it("exposes per-agent GitHub Releases URLs", () => {
+    expect(allReleasesUrl("simple-coding-agent")).toBe(
+      "https://github.com/lbacik/simple-coding-agent/releases",
+    );
+    expect(allReleasesUrl("coding-agent")).toBe(
+      "https://github.com/lbacik/coding-agent/releases",
+    );
   });
 });
 
