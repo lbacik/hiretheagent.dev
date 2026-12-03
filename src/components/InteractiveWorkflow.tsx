@@ -39,6 +39,10 @@ const ECOSYSTEM_REPOS = [
     url: "https://github.com/lbacik/agent-dashboard",
   },
   {
+    name: "Agent Orchestrator",
+    url: "https://github.com/lbacik/agent-orchestrator",
+  },
+  {
     name: "agentfleet (agent-operator-contract)",
     url: "https://github.com/lbacik/agent-operator-contract",
   },
@@ -50,7 +54,18 @@ const ECOSYSTEM_REPOS = [
     name: "coding-agent (Rex)",
     url: "https://github.com/lbacik/coding-agent",
   },
+  {
+    name: "agent-workflows",
+    url: "https://github.com/lbacik/agent-workflows",
+  },
 ] as const;
+
+interface ZoomedDiagramSpec {
+  src: string;
+  title: string;
+  desc?: string;
+  kind?: "ecosystem";
+}
 
 function GithubIcon({ className = "w-3 h-3 fill-current" }: { className?: string }) {
   return (
@@ -205,24 +220,35 @@ export function InteractiveWorkflow() {
   const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null);
   const workflowContainerRef = useRef<HTMLDivElement>(null);
   const stagesSectionRef = useRef<HTMLDivElement>(null);
-  const [zoomedDiagram, setZoomedDiagram] = useState<{
-    src: string;
-    title: string;
-    desc?: string;
-  } | null>(null);
+  const zoomDialogRef = useRef<HTMLDialogElement>(null);
+  const [zoomedDiagram, setZoomedDiagram] = useState<ZoomedDiagramSpec | null>(null);
 
-  // Close zoomed diagram on Escape key
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setZoomedDiagram(null);
-      }
-    };
+    const dialog = zoomDialogRef.current;
+    if (!dialog) return;
     if (zoomedDiagram) {
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
     }
   }, [zoomedDiagram]);
+
+  const handleZoomDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+    const dialog = e.currentTarget;
+    if (e.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    const isInside =
+      rect.top <= e.clientY &&
+      e.clientY <= rect.top + rect.height &&
+      rect.left <= e.clientX &&
+      e.clientX <= rect.left + rect.width;
+    if (!isInside) {
+      dialog.close();
+    }
+  };
 
   const scrollToWorkflow = () => {
     const target = workflowContainerRef.current || stagesSectionRef.current;
@@ -350,7 +376,7 @@ export function InteractiveWorkflow() {
               </div>
               <p className="text-[11px] font-mono text-slate-600 mt-0.5">
                 {activePrimaryTab === "ecosystem"
-                  ? "Agent Forge & Agent Dashboard consume agentfleet, implemented by Sid & Rex."
+                  ? "Agent Forge, Dashboard & Orchestrator consume agentfleet, implemented by Sid & Rex."
                   : viewMode === "interactive"
                   ? "Click stages to inspect details or simulate the autonomous feedback loop."
                   : "From idea to merged change · Human-led planning, agent execution, human approval."}
@@ -361,32 +387,23 @@ export function InteractiveWorkflow() {
           {/* Action Controls */}
           <div className="flex items-center gap-2 text-xs font-mono ml-auto">
             {activePrimaryTab === "ecosystem" ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setZoomedDiagram({
-                      src: "/charts/tools-landscape-en.svg",
-                      title: "Ecosystem & Contract — Operator Tools, agentfleet, and Coding Agents",
-                      desc: "Agent Forge & Agent Dashboard use agentfleet (lbacik/agent-operator-contract), implemented by simple-coding-agent (Sid) and coding-agent (Rex).",
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 hover:border-slate-400 font-semibold transition-colors cursor-pointer"
-                  title="Zoom architecture diagram"
-                >
-                  <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="hidden sm:inline">Zoom Diagram</span>
-                </button>
-                <a
-                  href="/charts/tools-landscape-en.svg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 text-slate-500 hover:text-blue-600 transition-colors hidden sm:inline-flex"
-                  title="Open raw vector SVG in new tab"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </>
+              <button
+                type="button"
+                onClick={() =>
+                  setZoomedDiagram({
+                    src: "/charts/tools-landscape-en.svg",
+                    kind: "ecosystem",
+                    title:
+                      "Tools & Agent Ecosystem — Operator Tools, agentfleet, Coding Agents & Workflows",
+                    desc: "Agent Forge, Agent Dashboard & Agent Orchestrator use agentfleet; Sid & Rex implement agent-operator-contract; agent-workflows supplies v4 templates for Rex.",
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 hover:border-slate-400 font-semibold transition-colors cursor-pointer"
+                title="Zoom architecture diagram"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
+                <span>Zoom Diagram</span>
+              </button>
             ) : viewMode === "interactive" ? (
               <>
                 <button
@@ -486,9 +503,7 @@ export function InteractiveWorkflow() {
         {/* Main Panel Content */}
         {activePrimaryTab === "ecosystem" ? (
           <div role="tabpanel" aria-labelledby="workflow-primary-tab-ecosystem">
-            <EcosystemContractDiagram
-              onOpenDiagram={(diag) => setZoomedDiagram(diag)}
-            />
+            <EcosystemContractDiagram />
           </div>
         ) : viewMode === "blueprint" ? (
           /* =========================================================================
@@ -937,59 +952,61 @@ export function InteractiveWorkflow() {
       </div>
 
       {/* Lightbox / Zoom Modal for Architecture Diagrams */}
-      {zoomedDiagram && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setZoomedDiagram(null)}
-        >
-          <div
-            className="relative max-w-6xl w-full max-h-[92vh] bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col animate-in zoom-in-[0.98] duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <dialog
+        ref={zoomDialogRef}
+        closedby="any"
+        aria-labelledby="zoomed-diagram-title"
+        onClose={() => setZoomedDiagram(null)}
+        onClick={handleZoomDialogClick}
+        className="m-auto max-w-[min(95vw,calc(80vh*1680/1016+2.5rem))] w-full max-h-[92vh] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-0 overflow-hidden backdrop:bg-slate-950/85 backdrop:backdrop-blur-md open:flex open:flex-col"
+      >
+        {zoomedDiagram && (
+          <>
             {/* Modal Top Bar */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-slate-950 text-white border-b border-slate-800">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-slate-950 text-white border-b border-slate-800 shrink-0">
               <div className="min-w-0 pr-3">
-                <div className="font-display font-bold text-sm sm:text-base text-white truncate">
+                <h1
+                  id="zoomed-diagram-title"
+                  className="font-display font-bold text-sm sm:text-base text-white truncate"
+                >
                   {zoomedDiagram.title}
-                </div>
+                </h1>
                 {zoomedDiagram.desc && (
                   <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
                     {zoomedDiagram.desc}
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={zoomedDiagram.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
-                  title="Open raw vector SVG in new tab"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setZoomedDiagram(null)}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                  title="Close (Esc)"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => zoomDialogRef.current?.close()}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                title="Close (Esc)"
+                aria-label="Close zoomed diagram"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            {/* Modal Image View */}
+            {/* Modal Diagram View */}
             <div className="p-3 sm:p-5 overflow-auto flex-1 flex items-center justify-center bg-slate-950/60 min-h-[300px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={zoomedDiagram.src}
-                alt={zoomedDiagram.title}
-                className="max-w-full max-h-[78vh] object-contain rounded-lg shadow-md"
-              />
+              {zoomedDiagram.kind === "ecosystem" ? (
+                <ToolsLandscapeSvg
+                  idPrefix="eco-zoom"
+                  className="w-full max-w-[calc(80vh*1680/1016)] h-auto rounded-lg shadow-md bg-[#f6f8fb]"
+                />
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={zoomedDiagram.src}
+                  alt={zoomedDiagram.title}
+                  className="w-full max-h-[80vh] h-auto object-contain rounded-lg shadow-md"
+                />
+              )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </dialog>
 
       {/* Voice & Animated Stage Illustration Simulation Controller */}
       <WorkflowSimulationHUD
@@ -1012,755 +1029,996 @@ export function InteractiveWorkflow() {
    ECOSYSTEM & CONTRACT DIAGRAM ("TOOLS LANDSCAPE" TAB)
    ========================================================================= */
 
-function EcosystemContractDiagram({
-  onOpenDiagram,
+function ToolsLandscapeSvg({
+  idPrefix,
+  className,
 }: {
-  onOpenDiagram: (diag: { src: string; title: string; desc?: string }) => void;
+  idPrefix: string;
+  className?: string;
 }) {
+  const titleId = `${idPrefix}-landscape-title`;
+  const descId = `${idPrefix}-landscape-desc`;
+  const gridId = `${idPrefix}-grid`;
+  const contractBgId = `${idPrefix}-contractBg`;
+  const contractAccentId = `${idPrefix}-contractAccent`;
+  const arrowBlueId = `${idPrefix}-arrowBlue`;
+  const arrowEmeraldId = `${idPrefix}-arrowEmerald`;
+  const arrowAmberId = `${idPrefix}-arrowAmber`;
+  const arrowGreenId = `${idPrefix}-arrowGreen`;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 1680 1016"
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+      className={className}
+    >
+      <title id={titleId}>
+        Tools &amp; Agent Ecosystem — Operator Tools, agentfleet Contract, Coding Agent Engines, and Workflow Templates
+      </title>
+      <desc id={descId}>
+        Agent Forge, Agent Dashboard, and Agent Orchestrator consume the agentfleet client defined in agent-operator-contract, implemented by simple-coding-agent (Sid) and coding-agent (Rex), with agent-workflows supplying v4 workflow templates for coding-agent.
+      </desc>
+      <defs>
+        <pattern id={gridId} width="28" height="28" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1.2" fill="#dbe2eb" />
+        </pattern>
+        <linearGradient id={contractBgId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#eff6ff" />
+          <stop offset="100%" stopColor="#eef2ff" />
+        </linearGradient>
+        <linearGradient id={contractAccentId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="50%" stopColor="#4f46e5" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+        <marker
+          id={arrowBlueId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb" />
+        </marker>
+        <marker
+          id={arrowEmeraldId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 Z" fill="#059669" />
+        </marker>
+        <marker
+          id={arrowAmberId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 Z" fill="#d97706" />
+        </marker>
+        <marker
+          id={arrowGreenId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0 L10 5 L0 10 Z" fill="#16a34a" />
+        </marker>
+      </defs>
+
+      <rect width="1680" height="1016" fill="#f6f8fb" />
+      <rect y="132" width="1680" height="808" fill={`url(#${gridId})`} opacity="0.65" />
+
+      {/* Header */}
+      <text
+        x="64"
+        y="64"
+        fill="#0f172a"
+        fontSize="34"
+        fontWeight="700"
+        fontFamily="var(--font-display), sans-serif"
+      >
+        Tools &amp; Agent Ecosystem
+      </text>
+      <text x="64" y="99" fill="#64748b" fontSize="18">
+        Operator tools and interchangeable coding agents connected through the neutral agentfleet contract
+      </text>
+      <path d="M64 130 H1616" stroke="#dbe2eb" strokeWidth="1.5" />
+
+      {/* Column Zone Headers */}
+      <rect x="64" y="152" width="430" height="36" rx="10" fill="#dbeafe" fillOpacity="0.8" />
+      <text
+        x="279"
+        y="175"
+        textAnchor="middle"
+        fill="#1d4ed8"
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="1.4"
+      >
+        01 · OPERATOR TOOLS (CONSUMERS)
+      </text>
+
+      <rect x="625" y="152" width="430" height="36" rx="10" fill="#e0e7ff" fillOpacity="0.95" />
+      <text
+        x="840"
+        y="175"
+        textAnchor="middle"
+        fill="#3730a3"
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="1.4"
+      >
+        02 · OPERATOR CONTRACT &amp; CLIENT
+      </text>
+
+      <rect x="1186" y="152" width="430" height="36" rx="10" fill="#d1fae5" fillOpacity="0.85" />
+      <text
+        x="1401"
+        y="175"
+        textAnchor="middle"
+        fill="#065f46"
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="1.4"
+      >
+        03 · CODING AGENT ENGINES (PRODUCERS)
+      </text>
+
+      {/* LEFT 1: Agent Forge */}
+      <a href="https://github.com/lbacik/agent-forge" target="_blank" rel="noopener noreferrer">
+        <rect
+          x="64"
+          y="208"
+          width="430"
+          height="214"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
+        <path d="M86 208 H472" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" />
+        <rect x="92" y="230" width="124" height="26" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
+        <text
+          x="154"
+          y="247"
+          textAnchor="middle"
+          fill="#1d4ed8"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          CLI &amp; Skills
+        </text>
+        <text
+          x="466"
+          y="248"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/agent-forge ↗
+        </text>
+        <text x="92" y="288" fill="#0f172a" fontSize="24" fontWeight="700">
+          Agent Forge
+        </text>
+        <text x="92" y="314" fill="#475569" fontSize="15.5">
+          Provision, scale &amp; operate dedicated instances
+        </text>
+        <path d="M92 332 H466" stroke="#e2e8f0" />
+        <rect x="92" y="346" width="112" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="148"
+          y="363"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          create-agent
+        </text>
+        <rect x="212" y="346" width="112" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="268"
+          y="363"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          manage-pool
+        </text>
+        <rect x="332" y="346" width="124" height="26" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
+        <text
+          x="394"
+          y="363"
+          textAnchor="middle"
+          fill="#1d4ed8"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          operate-agent
+        </text>
+        <text x="92" y="399" fill="#64748b" fontSize="13.5">
+          Also ships debug-agent &amp; deploy-dashboard skills
+        </text>
+      </a>
+
+      {/* LEFT 2: Agent Dashboard */}
+      <a
+        href="https://github.com/lbacik/agent-dashboard"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <rect
+          x="64"
+          y="448"
+          width="430"
+          height="214"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
+        <path d="M86 448 H472" stroke="#0284c7" strokeWidth="4" strokeLinecap="round" />
+        <rect x="92" y="470" width="134" height="26" rx="8" fill="#e0f2fe" stroke="#bae6fd" />
+        <text
+          x="159"
+          y="487"
+          textAnchor="middle"
+          fill="#0369a1"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Web UI · BETA
+        </text>
+        <text
+          x="466"
+          y="488"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/agent-dashboard ↗
+        </text>
+        <text x="92" y="528" fill="#0f172a" fontSize="24" fontWeight="700">
+          Agent Dashboard
+        </text>
+        <text x="92" y="554" fill="#475569" fontSize="15.5">
+          Observe &amp; command your container fleet
+        </text>
+        <path d="M92 572 H466" stroke="#e2e8f0" />
+        <rect x="92" y="586" width="122" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="153"
+          y="603"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Fleet Overview
+        </text>
+        <rect x="222" y="586" width="110" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="277"
+          y="603"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Unit Cockpit
+        </text>
+        <rect x="340" y="586" width="126" height="26" rx="6" fill="#e0f2fe" stroke="#bae6fd" />
+        <text
+          x="403"
+          y="603"
+          textAnchor="middle"
+          fill="#0369a1"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          2-Step Control
+        </text>
+        <text x="92" y="639" fill="#64748b" fontSize="13.5">
+          Live status polling, cost charts &amp; offline volume reads
+        </text>
+      </a>
+
+      {/* LEFT 3: Agent Orchestrator */}
+      <a
+        href="https://github.com/lbacik/agent-orchestrator"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <rect
+          x="64"
+          y="688"
+          width="430"
+          height="218"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
+        <path d="M86 688 H472" stroke="#7c3aed" strokeWidth="4" strokeLinecap="round" />
+        <rect x="92" y="710" width="112" height="26" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+        <text
+          x="148"
+          y="727"
+          textAnchor="middle"
+          fill="#92400e"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Active Dev
+        </text>
+        <text
+          x="466"
+          y="728"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/agent-orchestrator ↗
+        </text>
+        <text x="92" y="768" fill="#0f172a" fontSize="24" fontWeight="700">
+          Agent Orchestrator
+        </text>
+        <text x="92" y="794" fill="#475569" fontSize="15.5">
+          Manage host Worker pools within a running limit
+        </text>
+        <path d="M92 812 H466" stroke="#e2e8f0" />
+        <rect x="92" y="826" width="120" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="152"
+          y="843"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Running Limit
+        </text>
+        <rect x="220" y="826" width="114" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="277"
+          y="843"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Queue Probes
+        </text>
+        <rect x="342" y="826" width="124" height="26" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
+        <text
+          x="404"
+          y="843"
+          textAnchor="middle"
+          fill="#6d28d9"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Safe Drain
+        </text>
+        <text x="92" y="881" fill="#64748b" fontSize="13.5">
+          Web UI · Priority scheduling, Preemption &amp; RUN control
+        </text>
+      </a>
+
+      {/* CENTER: agent-operator-contract (agentfleet) */}
+      <rect
+        x="615"
+        y="331"
+        width="450"
+        height="452"
+        rx="28"
+        fill="#e0e7ff"
+        fillOpacity="0.45"
+        stroke="#a5b4fc"
+        strokeWidth="1.5"
+        strokeDasharray="6 5"
+      />
+      <a
+        href="https://github.com/lbacik/agent-operator-contract"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <rect
+          x="629"
+          y="345"
+          width="422"
+          height="424"
+          rx="22"
+          fill={`url(#${contractBgId})`}
+          stroke="#6366f1"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M654 345 H1026"
+          stroke={`url(#${contractAccentId})`}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <rect x="657" y="373" width="132" height="28" rx="9" fill="#4f46e5" />
+        <text
+          x="723"
+          y="392"
+          textAnchor="middle"
+          fill="#ffffff"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          CONTRACT v1.x
+        </text>
+        <text
+          x="1023"
+          y="392"
+          textAnchor="end"
+          fill="#4338ca"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          agent-operator-contract ↗
+        </text>
+
+        <text x="657" y="437" fill="#0f172a" fontSize="28" fontWeight="700">
+          agentfleet
+        </text>
+        <text
+          x="657"
+          y="464"
+          fill="#3730a3"
+          fontSize="15"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/agent-operator-contract
+        </text>
+        <text x="657" y="490" fill="#475569" fontSize="15">
+          Neutral specification, JSON Schemas &amp; host-side client
+        </text>
+
+        {/* Consumer API Sub-box */}
+        <rect
+          x="657"
+          y="511"
+          width="366"
+          height="84"
+          rx="14"
+          fill="#ffffff"
+          stroke="#bfdbfe"
+          strokeWidth="1.5"
+        />
+        <text
+          x="677"
+          y="536"
+          fill="#1d4ed8"
+          fontSize="11.5"
+          fontWeight="700"
+          letterSpacing="1.2"
+        >
+          HOST CLIENT &amp; CONSUMER API
+        </text>
+        <text
+          x="677"
+          y="561"
+          fill="#0f172a"
+          fontSize="15"
+          fontWeight="700"
+          fontFamily="var(--font-mono), monospace"
+        >
+          agentfleet CLI · client library
+        </text>
+        <text x="677" y="582" fill="#475569" fontSize="13.5">
+          discover · status · stop · resume · handoff · attempts
+        </text>
+
+        {/* Producer API Sub-box */}
+        <rect
+          x="657"
+          y="609"
+          width="366"
+          height="84"
+          rx="14"
+          fill="#ffffff"
+          stroke="#a7f3d0"
+          strokeWidth="1.5"
+        />
+        <text
+          x="677"
+          y="634"
+          fill="#047857"
+          fontSize="11.5"
+          fontWeight="700"
+          letterSpacing="1.2"
+        >
+          ENGINE PRODUCER INTERFACE
+        </text>
+        <text
+          x="677"
+          y="659"
+          fill="#0f172a"
+          fontSize="15"
+          fontWeight="700"
+          fontFamily="var(--font-mono), monospace"
+        >
+          agentctl --contract 1 · JSON Schemas
+        </text>
+        <text x="677" y="680" fill="#475569" fontSize="13.5">
+          Status Snapshot · Operator Commands · Offline Read
+        </text>
+
+        <rect x="657" y="709" width="366" height="36" rx="10" fill="#eef2ff" stroke="#c7d2fe" />
+        <text
+          x="840"
+          y="732"
+          textAnchor="middle"
+          fill="#3730a3"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Zero dependencies on engines or operator tools
+        </text>
+      </a>
+
+      {/* RIGHT 1: simple-coding-agent (Sid) */}
+      <a
+        href="https://github.com/lbacik/simple-coding-agent"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <rect
+          x="1186"
+          y="208"
+          width="430"
+          height="214"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
+        <path d="M1208 208 H1594" stroke="#059669" strokeWidth="4" strokeLinecap="round" />
+        <rect x="1214" y="230" width="142" height="26" rx="8" fill="#d1fae5" stroke="#6ee7b7" />
+        <text
+          x="1285"
+          y="247"
+          textAnchor="middle"
+          fill="#065f46"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Sid · Production
+        </text>
+        <text
+          x="1588"
+          y="248"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/simple-coding-agent ↗
+        </text>
+        <text x="1214" y="288" fill="#0f172a" fontSize="24" fontWeight="700">
+          simple-coding-agent
+        </text>
+        <text x="1214" y="314" fill="#475569" fontSize="15.5">
+          Unattended autonomous coding agent (“Sid”)
+        </text>
+        <path d="M1214 332 H1588" stroke="#e2e8f0" />
+        <rect x="1214" y="346" width="136" height="26" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+        <text
+          x="1282"
+          y="363"
+          textAnchor="middle"
+          fill="#065f46"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Claude Agent SDK
+        </text>
+        <rect x="1358" y="346" width="114" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="1415"
+          y="363"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Worker Pools
+        </text>
+        <rect x="1480" y="346" width="108" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="1534"
+          y="363"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          agentctl v1
+        </text>
+        <text x="1214" y="399" fill="#64748b" fontSize="13.5">
+          Claims ready-for-agent issues &amp; ships verified PRs
+        </text>
+      </a>
+
+      {/* RIGHT 2: coding-agent (Rex) */}
+      <a href="https://github.com/lbacik/coding-agent" target="_blank" rel="noopener noreferrer">
+        <rect
+          x="1186"
+          y="448"
+          width="430"
+          height="214"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
+        <path d="M1208 448 H1594" stroke="#d97706" strokeWidth="4" strokeLinecap="round" />
+        <rect x="1214" y="470" width="156" height="26" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+        <text
+          x="1292"
+          y="487"
+          textAnchor="middle"
+          fill="#92400e"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Rex · Experimental
+        </text>
+        <text
+          x="1588"
+          y="488"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/coding-agent ↗
+        </text>
+        <text x="1214" y="528" fill="#0f172a" fontSize="24" fontWeight="700">
+          coding-agent
+        </text>
+        <text x="1214" y="554" fill="#475569" fontSize="15.5">
+          Declarative step-workflow coding agent (“Rex”)
+        </text>
+        <path d="M1214 572 H1588" stroke="#e2e8f0" />
+        <rect x="1214" y="586" width="104" height="26" rx="6" fill="#fffbeb" stroke="#fde68a" />
+        <text
+          x="1266"
+          y="603"
+          textAnchor="middle"
+          fill="#92400e"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          LangGraph
+        </text>
+        <rect x="1326" y="586" width="136" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="1394"
+          y="603"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          YAML Workflows
+        </text>
+        <rect x="1470" y="586" width="118" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
+        <text
+          x="1529"
+          y="603"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Run Ledger
+        </text>
+        <text x="1214" y="639" fill="#64748b" fontSize="13.5">
+          Graph-driven step execution &amp; skill bundle policies
+        </text>
+      </a>
+
+      {/* RIGHT 3: agent-workflows (Templates for coding-agent) */}
+      <a
+        href="https://github.com/lbacik/agent-workflows"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <rect
+          x="1186"
+          y="716"
+          width="430"
+          height="190"
+          rx="20"
+          fill="#f0fdf4"
+          fillOpacity="0.55"
+          stroke="#86efac"
+          strokeWidth="1.5"
+        />
+        <path d="M1208 716 H1594" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" />
+        <rect x="1214" y="736" width="156" height="25" rx="8" fill="#dcfce7" stroke="#86efac" />
+        <text
+          x="1292"
+          y="753"
+          textAnchor="middle"
+          fill="#15803d"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          Workflow Templates
+        </text>
+        <text
+          x="1588"
+          y="753"
+          textAnchor="end"
+          fill="#2563eb"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          lbacik/agent-workflows ↗
+        </text>
+        <text x="1214" y="790" fill="#0f172a" fontSize="23" fontWeight="700">
+          agent-workflows
+        </text>
+        <text x="1214" y="814" fill="#475569" fontSize="15">
+          Reusable v4 workflow definitions for coding-agent
+        </text>
+        <path d="M1214 828 H1588" stroke="#bbf7d0" />
+        <rect x="1214" y="840" width="116" height="25" rx="6" fill="#ffffff" stroke="#86efac" />
+        <text
+          x="1272"
+          y="857"
+          textAnchor="middle"
+          fill="#166534"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          implement-v4
+        </text>
+        <rect x="1338" y="840" width="96" height="25" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+        <text
+          x="1386"
+          y="857"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          triage-v4
+        </text>
+        <rect x="1442" y="840" width="92" height="25" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+        <text
+          x="1488"
+          y="857"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="13"
+          fontWeight="600"
+          fontFamily="var(--font-mono), monospace"
+        >
+          merge-v4
+        </text>
+        <text x="1214" y="887" fill="#475569" fontSize="13">
+          Rex only · Target template catalog for
+          <tspan
+            dx="4"
+            fill="#1d4ed8"
+            fontFamily="var(--font-mono), monospace"
+            fontWeight="600"
+          >
+            Agent Forge
+          </tspan>
+        </text>
+      </a>
+
+      {/* Connector: agent-workflows -> coding-agent */}
+      <path
+        d="M1401 716 V666"
+        fill="none"
+        stroke="#16a34a"
+        strokeWidth="2.5"
+        markerEnd={`url(#${arrowGreenId})`}
+      />
+      <rect x="1414" y="678" width="154" height="24" rx="7" fill="#dcfce7" stroke="#86efac" />
+      <text
+        x="1491"
+        y="694"
+        textAnchor="middle"
+        fill="#15803d"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        workflow templates
+      </text>
+
+      {/* Connectors Left -> Center */}
+      <path
+        d="M494 315 C560 315, 555 528, 621 528"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="2.5"
+        markerEnd={`url(#${arrowBlueId})`}
+      />
+      <rect x="500" y="388" width="118" height="26" rx="8" fill="#eff6ff" stroke="#93c5fd" />
+      <text
+        x="559"
+        y="405"
+        textAnchor="middle"
+        fill="#1d4ed8"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        uses agentfleet
+      </text>
+
+      <path
+        d="M494 555 H621"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="2.5"
+        markerEnd={`url(#${arrowBlueId})`}
+      />
+      <rect x="500" y="520" width="114" height="25" rx="8" fill="#eff6ff" stroke="#93c5fd" />
+      <text
+        x="557"
+        y="537"
+        textAnchor="middle"
+        fill="#1d4ed8"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        uses agentfleet
+      </text>
+
+      <path
+        d="M494 795 C560 795, 555 578, 621 578"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="2.5"
+        markerEnd={`url(#${arrowBlueId})`}
+      />
+      <rect x="500" y="694" width="118" height="26" rx="8" fill="#eff6ff" stroke="#93c5fd" />
+      <text
+        x="559"
+        y="711"
+        textAnchor="middle"
+        fill="#1d4ed8"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        uses agentfleet
+      </text>
+
+      {/* Connectors Right -> Center */}
+      <path
+        d="M1186 315 C1115 315, 1125 636, 1059 636"
+        fill="none"
+        stroke="#059669"
+        strokeWidth="2.5"
+        strokeDasharray="7 4"
+        markerEnd={`url(#${arrowEmeraldId})`}
+      />
+      <rect x="1064" y="446" width="114" height="26" rx="8" fill="#ecfdf5" stroke="#6ee7b7" />
+      <text
+        x="1121"
+        y="463"
+        textAnchor="middle"
+        fill="#047857"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        implements
+      </text>
+
+      <path
+        d="M1186 555 C1125 555, 1120 668, 1059 668"
+        fill="none"
+        stroke="#d97706"
+        strokeWidth="2.5"
+        strokeDasharray="7 4"
+        markerEnd={`url(#${arrowAmberId})`}
+      />
+      <rect x="1064" y="598" width="114" height="26" rx="8" fill="#fffbeb" stroke="#fcd34d" />
+      <text
+        x="1121"
+        y="615"
+        textAnchor="middle"
+        fill="#b45309"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="var(--font-mono), monospace"
+      >
+        implements
+      </text>
+
+      {/* Bottom note */}
+      <path d="M64 944 H1616" stroke="#dbe2eb" strokeWidth="1.5" />
+      <text x="64" y="980" fill="#334155" fontSize="16" fontWeight="600">
+        Dependency inversion across the fleet:
+      </text>
+      <text x="365" y="980" fill="#64748b" fontSize="16">
+        Operator tools consume agentfleet; coding agents (Sid &amp; Rex) implement agent-operator-contract (agentctl).
+      </text>
+    </svg>
+  );
+}
+
+function EcosystemContractDiagram() {
   return (
     <>
       <div className="relative rounded-2xl bg-[#f6f8fb] ring-1 ring-slate-900/5 p-2 sm:p-3 animate-in fade-in duration-200">
-        {/* Enlarge button in top-right corner */}
-        <button
-          type="button"
-          onClick={() =>
-            onOpenDiagram({
-              src: "/charts/tools-landscape-en.svg",
-              title: "Tools & Agent Ecosystem — agentfleet Operator Contract",
-              desc: "Agent Forge & Agent Dashboard use agentfleet (lbacik/agent-operator-contract), implemented by simple-coding-agent (Sid) and coding-agent (Rex).",
-            })
-          }
-          className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-slate-700 hover:text-blue-600 border border-slate-200/90 shadow-2xs text-[11px] font-mono font-semibold transition-all cursor-pointer"
-          title="Click to enlarge diagram"
-        >
-          <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
-          <span className="hidden sm:inline">Enlarge</span>
-        </button>
-
-        {/* Inline Interactive Vector SVG */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1680 850"
-          role="img"
-          aria-labelledby="landscape-svg-title landscape-svg-desc"
+        <ToolsLandscapeSvg
+          idPrefix="eco"
           className="w-full h-auto rounded-lg shadow-sm bg-[#f6f8fb]"
-        >
-          <title id="landscape-svg-title">
-            Tools &amp; Agent Ecosystem — Operator Tools, agentfleet Contract, and Coding Agent Engines
-          </title>
-          <desc id="landscape-svg-desc">
-            Agent Forge and Agent Dashboard consume the agentfleet client defined in agent-operator-contract, which is implemented by simple-coding-agent (Sid) and coding-agent (Rex).
-          </desc>
-          <defs>
-            <pattern id="eco-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-              <circle cx="1.5" cy="1.5" r="1.2" fill="#dbe2eb" />
-            </pattern>
-            <linearGradient id="eco-contractBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#eff6ff" />
-              <stop offset="100%" stopColor="#eef2ff" />
-            </linearGradient>
-            <linearGradient id="eco-contractAccent" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#2563eb" />
-              <stop offset="50%" stopColor="#4f46e5" />
-              <stop offset="100%" stopColor="#059669" />
-            </linearGradient>
-            <marker
-              id="eco-arrowBlue"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-            >
-              <path d="M0 0 L10 5 L0 10 Z" fill="#2563eb" />
-            </marker>
-            <marker
-              id="eco-arrowEmerald"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-            >
-              <path d="M0 0 L10 5 L0 10 Z" fill="#059669" />
-            </marker>
-            <marker
-              id="eco-arrowAmber"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-            >
-              <path d="M0 0 L10 5 L0 10 Z" fill="#d97706" />
-            </marker>
-          </defs>
-
-          <rect width="1680" height="850" fill="#f6f8fb" />
-          <rect y="136" width="1680" height="630" fill="url(#eco-grid)" opacity="0.65" />
-
-          {/* Header */}
-          <text
-            x="64"
-            y="66"
-            fill="#0f172a"
-            fontSize="34"
-            fontWeight="700"
-            fontFamily="var(--font-display), sans-serif"
-          >
-            Tools &amp; Agent Ecosystem
-          </text>
-          <text x="64" y="101" fill="#64748b" fontSize="18">
-            Operator tools and interchangeable coding agents connected through the neutral agentfleet contract
-          </text>
-          <path d="M64 132 H1616" stroke="#dbe2eb" strokeWidth="1.5" />
-
-          {/* Column Zone Headers */}
-          <rect x="64" y="156" width="430" height="36" rx="10" fill="#dbeafe" fillOpacity="0.8" />
-          <text
-            x="279"
-            y="179"
-            textAnchor="middle"
-            fill="#1d4ed8"
-            fontSize="13"
-            fontWeight="700"
-            letterSpacing="1.4"
-          >
-            01 · OPERATOR TOOLS (CONSUMERS)
-          </text>
-
-          <rect x="625" y="156" width="430" height="36" rx="10" fill="#e0e7ff" fillOpacity="0.95" />
-          <text
-            x="840"
-            y="179"
-            textAnchor="middle"
-            fill="#3730a3"
-            fontSize="13"
-            fontWeight="700"
-            letterSpacing="1.4"
-          >
-            02 · OPERATOR CONTRACT &amp; CLIENT
-          </text>
-
-          <rect x="1186" y="156" width="430" height="36" rx="10" fill="#d1fae5" fillOpacity="0.85" />
-          <text
-            x="1401"
-            y="179"
-            textAnchor="middle"
-            fill="#065f46"
-            fontSize="13"
-            fontWeight="700"
-            letterSpacing="1.4"
-          >
-            03 · CODING AGENT ENGINES (PRODUCERS)
-          </text>
-
-          {/* LEFT 1: Agent Forge */}
-          <a href="https://github.com/lbacik/agent-forge" target="_blank" rel="noopener noreferrer">
-            <rect
-              x="64"
-              y="216"
-              width="430"
-              height="236"
-              rx="20"
-              fill="#ffffff"
-              stroke="#cbd5e1"
-              strokeWidth="1.5"
-            />
-            <path d="M86 216 H472" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" />
-            <rect x="92" y="242" width="128" height="26" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
-            <text
-              x="156"
-              y="259"
-              textAnchor="middle"
-              fill="#1d4ed8"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              CLI &amp; Skills
-            </text>
-            <text
-              x="466"
-              y="260"
-              textAnchor="end"
-              fill="#2563eb"
-              fontSize="14"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              lbacik/agent-forge ↗
-            </text>
-            <text x="92" y="302" fill="#0f172a" fontSize="25" fontWeight="700">
-              Agent Forge
-            </text>
-            <text x="92" y="330" fill="#475569" fontSize="16">
-              Provision, scale &amp; operate dedicated instances
-            </text>
-            <path d="M92 350 H466" stroke="#e2e8f0" />
-            <rect x="92" y="366" width="112" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="148"
-              y="383"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              create-agent
-            </text>
-            <rect x="212" y="366" width="112" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="268"
-              y="383"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              manage-pool
-            </text>
-            <rect x="332" y="366" width="124" height="26" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-            <text
-              x="394"
-              y="383"
-              textAnchor="middle"
-              fill="#1d4ed8"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              operate-agent
-            </text>
-            <text x="92" y="424" fill="#64748b" fontSize="14">
-              Also ships debug-agent &amp; deploy-dashboard skills
-            </text>
-          </a>
-
-          {/* LEFT 2: Agent Dashboard */}
-          <a
-            href="https://github.com/lbacik/agent-dashboard"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <rect
-              x="64"
-              y="492"
-              width="430"
-              height="236"
-              rx="20"
-              fill="#ffffff"
-              stroke="#cbd5e1"
-              strokeWidth="1.5"
-            />
-            <path d="M86 492 H472" stroke="#0284c7" strokeWidth="4" strokeLinecap="round" />
-            <rect x="92" y="518" width="138" height="26" rx="8" fill="#e0f2fe" stroke="#bae6fd" />
-            <text
-              x="161"
-              y="535"
-              textAnchor="middle"
-              fill="#0369a1"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Web UI · BETA
-            </text>
-            <text
-              x="466"
-              y="536"
-              textAnchor="end"
-              fill="#2563eb"
-              fontSize="14"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              lbacik/agent-dashboard ↗
-            </text>
-            <text x="92" y="578" fill="#0f172a" fontSize="25" fontWeight="700">
-              Agent Dashboard
-            </text>
-            <text x="92" y="606" fill="#475569" fontSize="16">
-              Observe &amp; command your container fleet
-            </text>
-            <path d="M92 626 H466" stroke="#e2e8f0" />
-            <rect x="92" y="642" width="122" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="153"
-              y="659"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Fleet Overview
-            </text>
-            <rect x="222" y="642" width="110" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="277"
-              y="659"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Unit Cockpit
-            </text>
-            <rect x="340" y="642" width="126" height="26" rx="6" fill="#e0f2fe" stroke="#bae6fd" />
-            <text
-              x="403"
-              y="659"
-              textAnchor="middle"
-              fill="#0369a1"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              2-Step Control
-            </text>
-            <text x="92" y="700" fill="#64748b" fontSize="14">
-              Live status polling, cost charts &amp; offline volume reads
-            </text>
-          </a>
-
-          {/* CENTER: agent-operator-contract (agentfleet) */}
-          <rect
-            x="615"
-            y="246"
-            width="450"
-            height="452"
-            rx="28"
-            fill="#e0e7ff"
-            fillOpacity="0.45"
-            stroke="#a5b4fc"
-            strokeWidth="1.5"
-            strokeDasharray="6 5"
-          />
-          <a
-            href="https://github.com/lbacik/agent-operator-contract"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <rect
-              x="629"
-              y="260"
-              width="422"
-              height="424"
-              rx="22"
-              fill="url(#eco-contractBg)"
-              stroke="#6366f1"
-              strokeWidth="2.5"
-            />
-            <path
-              d="M654 260 H1026"
-              stroke="url(#eco-contractAccent)"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <rect x="657" y="288" width="166" height="28" rx="9" fill="#4f46e5" />
-            <text
-              x="740"
-              y="307"
-              textAnchor="middle"
-              fill="#ffffff"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              CONTRACT v1.x
-            </text>
-            <text
-              x="1023"
-              y="307"
-              textAnchor="end"
-              fill="#4338ca"
-              fontSize="13.5"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              agent-operator-contract ↗
-            </text>
-
-            <text x="657" y="352" fill="#0f172a" fontSize="28" fontWeight="700">
-              agentfleet
-            </text>
-            <text
-              x="657"
-              y="379"
-              fill="#3730a3"
-              fontSize="15.5"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              lbacik/agent-operator-contract
-            </text>
-            <text x="657" y="405" fill="#475569" fontSize="15">
-              Neutral specification, JSON Schemas &amp; host-side client
-            </text>
-
-            {/* Consumer API Sub-box */}
-            <rect
-              x="657"
-              y="426"
-              width="366"
-              height="84"
-              rx="14"
-              fill="#ffffff"
-              stroke="#bfdbfe"
-              strokeWidth="1.5"
-            />
-            <text
-              x="677"
-              y="451"
-              fill="#1d4ed8"
-              fontSize="11.5"
-              fontWeight="700"
-              letterSpacing="1.2"
-            >
-              HOST CLIENT &amp; CONSUMER API
-            </text>
-            <text
-              x="677"
-              y="476"
-              fill="#0f172a"
-              fontSize="15"
-              fontWeight="700"
-              fontFamily="var(--font-mono), monospace"
-            >
-              agentfleet CLI · client library
-            </text>
-            <text x="677" y="497" fill="#475569" fontSize="13.5">
-              discover · status · stop · resume · handoff · attempts
-            </text>
-
-            {/* Producer API Sub-box */}
-            <rect
-              x="657"
-              y="524"
-              width="366"
-              height="84"
-              rx="14"
-              fill="#ffffff"
-              stroke="#a7f3d0"
-              strokeWidth="1.5"
-            />
-            <text
-              x="677"
-              y="549"
-              fill="#047857"
-              fontSize="11.5"
-              fontWeight="700"
-              letterSpacing="1.2"
-            >
-              ENGINE PRODUCER INTERFACE
-            </text>
-            <text
-              x="677"
-              y="574"
-              fill="#0f172a"
-              fontSize="15"
-              fontWeight="700"
-              fontFamily="var(--font-mono), monospace"
-            >
-              agentctl --contract 1 · JSON Schemas
-            </text>
-            <text x="677" y="595" fill="#475569" fontSize="13.5">
-              Status Snapshot · Operator Commands · Offline Read
-            </text>
-
-            <rect x="657" y="624" width="366" height="36" rx="10" fill="#eef2ff" stroke="#c7d2fe" />
-            <text
-              x="840"
-              y="647"
-              textAnchor="middle"
-              fill="#3730a3"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Zero dependencies on engines or operator tools
-            </text>
-          </a>
-
-          {/* RIGHT 1: simple-coding-agent (Sid) */}
-          <a
-            href="https://github.com/lbacik/simple-coding-agent"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <rect
-              x="1186"
-              y="216"
-              width="430"
-              height="236"
-              rx="20"
-              fill="#ffffff"
-              stroke="#cbd5e1"
-              strokeWidth="1.5"
-            />
-            <path d="M1208 216 H1594" stroke="#059669" strokeWidth="4" strokeLinecap="round" />
-            <rect x="1214" y="242" width="142" height="26" rx="8" fill="#d1fae5" stroke="#6ee7b7" />
-            <text
-              x="1285"
-              y="259"
-              textAnchor="middle"
-              fill="#065f46"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Sid · Production
-            </text>
-            <text
-              x="1588"
-              y="260"
-              textAnchor="end"
-              fill="#2563eb"
-              fontSize="14"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              lbacik/simple-coding-agent ↗
-            </text>
-            <text x="1214" y="302" fill="#0f172a" fontSize="25" fontWeight="700">
-              simple-coding-agent
-            </text>
-            <text x="1214" y="330" fill="#475569" fontSize="16">
-              Unattended autonomous coding agent (&ldquo;Sid&rdquo;)
-            </text>
-            <path d="M1214 350 H1588" stroke="#e2e8f0" />
-            <rect x="1214" y="366" width="136" height="26" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-            <text
-              x="1282"
-              y="383"
-              textAnchor="middle"
-              fill="#065f46"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Claude Agent SDK
-            </text>
-            <rect x="1358" y="366" width="114" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="1415"
-              y="383"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Worker Pools
-            </text>
-            <rect x="1480" y="366" width="108" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="1534"
-              y="383"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              agentctl v1
-            </text>
-            <text x="1214" y="424" fill="#64748b" fontSize="14">
-              Claims ready-for-agent issues &amp; ships verified PRs
-            </text>
-          </a>
-
-          {/* RIGHT 2: coding-agent (Rex) */}
-          <a href="https://github.com/lbacik/coding-agent" target="_blank" rel="noopener noreferrer">
-            <rect
-              x="1186"
-              y="492"
-              width="430"
-              height="236"
-              rx="20"
-              fill="#ffffff"
-              stroke="#cbd5e1"
-              strokeWidth="1.5"
-            />
-            <path d="M1208 492 H1594" stroke="#d97706" strokeWidth="4" strokeLinecap="round" />
-            <rect x="1214" y="518" width="156" height="26" rx="8" fill="#fef3c7" stroke="#fcd34d" />
-            <text
-              x="1292"
-              y="535"
-              textAnchor="middle"
-              fill="#92400e"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Rex · Experimental
-            </text>
-            <text
-              x="1588"
-              y="536"
-              textAnchor="end"
-              fill="#2563eb"
-              fontSize="14"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              lbacik/coding-agent ↗
-            </text>
-            <text x="1214" y="578" fill="#0f172a" fontSize="25" fontWeight="700">
-              coding-agent
-            </text>
-            <text x="1214" y="606" fill="#475569" fontSize="16">
-              Declarative step-workflow coding agent (&ldquo;Rex&rdquo;)
-            </text>
-            <path d="M1214 626 H1588" stroke="#e2e8f0" />
-            <rect x="1214" y="642" width="104" height="26" rx="6" fill="#fffbeb" stroke="#fde68a" />
-            <text
-              x="1266"
-              y="659"
-              textAnchor="middle"
-              fill="#92400e"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              LangGraph
-            </text>
-            <rect x="1326" y="642" width="136" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="1394"
-              y="659"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              YAML Workflows
-            </text>
-            <rect x="1470" y="642" width="118" height="26" rx="6" fill="#f8fafc" stroke="#e2e8f0" />
-            <text
-              x="1529"
-              y="659"
-              textAnchor="middle"
-              fill="#334155"
-              fontSize="13"
-              fontWeight="600"
-              fontFamily="var(--font-mono), monospace"
-            >
-              Run Ledger
-            </text>
-            <text x="1214" y="700" fill="#64748b" fontSize="14">
-              Graph-driven step execution &amp; skill bundle policies
-            </text>
-          </a>
-
-          {/* Connectors Left -> Center */}
-          <path
-            d="M494 334 C555 334, 560 452, 621 452"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="2.5"
-            markerEnd="url(#eco-arrowBlue)"
-          />
-          <rect x="500" y="366" width="118" height="26" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-          <text
-            x="559"
-            y="383"
-            textAnchor="middle"
-            fill="#1d4ed8"
-            fontSize="12.5"
-            fontWeight="700"
-            fontFamily="var(--font-mono), monospace"
-          >
-            uses agentfleet
-          </text>
-
-          <path
-            d="M494 610 C555 610, 560 482, 621 482"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="2.5"
-            markerEnd="url(#eco-arrowBlue)"
-          />
-          <rect x="500" y="544" width="118" height="26" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-          <text
-            x="559"
-            y="561"
-            textAnchor="middle"
-            fill="#1d4ed8"
-            fontSize="12.5"
-            fontWeight="700"
-            fontFamily="var(--font-mono), monospace"
-          >
-            uses agentfleet
-          </text>
-
-          {/* Connectors Right -> Center */}
-          <path
-            d="M1186 334 C1125 334, 1120 550, 1059 550"
-            fill="none"
-            stroke="#059669"
-            strokeWidth="2.5"
-            strokeDasharray="7 4"
-            markerEnd="url(#eco-arrowEmerald)"
-          />
-          <rect x="1064" y="366" width="114" height="26" rx="8" fill="#ecfdf5" stroke="#6ee7b7" />
-          <text
-            x="1121"
-            y="383"
-            textAnchor="middle"
-            fill="#047857"
-            fontSize="12.5"
-            fontWeight="700"
-            fontFamily="var(--font-mono), monospace"
-          >
-            implements
-          </text>
-
-          <path
-            d="M1186 610 C1125 610, 1120 580, 1059 580"
-            fill="none"
-            stroke="#d97706"
-            strokeWidth="2.5"
-            strokeDasharray="7 4"
-            markerEnd="url(#eco-arrowAmber)"
-          />
-          <rect x="1064" y="544" width="114" height="26" rx="8" fill="#fffbeb" stroke="#fcd34d" />
-          <text
-            x="1121"
-            y="561"
-            textAnchor="middle"
-            fill="#b45309"
-            fontSize="12.5"
-            fontWeight="700"
-            fontFamily="var(--font-mono), monospace"
-          >
-            implements
-          </text>
-
-          {/* Bottom note */}
-          <path d="M64 766 H1616" stroke="#dbe2eb" strokeWidth="1.5" />
-          <text x="64" y="802" fill="#334155" fontSize="16" fontWeight="600">
-            Dependency inversion across the fleet:
-          </text>
-          <text x="365" y="802" fill="#64748b" fontSize="16">
-            Operator tools consume agentfleet; coding agents (Sid &amp; Rex) implement agent-operator-contract (agentctl).
-          </text>
-        </svg>
+        />
       </div>
 
       {/* Quick Repository Strip */}
       <div className="px-2.5 sm:px-3 pt-2.5 pb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600">
         <span>
-          Solid blue arrows: <code className="text-blue-700 bg-blue-50 px-1 py-0.5 rounded">uses agentfleet</code> · Dashed arrows:{" "}
-          <code className="text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">implements agent-operator-contract</code>
+          Solid blue: <code className="text-blue-700 bg-blue-50 px-1 py-0.5 rounded">uses agentfleet</code> · Dashed:{" "}
+          <code className="text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">implements contract</code> · Green:{" "}
+          <code className="text-green-700 bg-green-50 px-1 py-0.5 rounded">Rex workflow templates</code>
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
           {ECOSYSTEM_REPOS.map((repo) => (
