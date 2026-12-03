@@ -6,8 +6,7 @@ import { isNewsletterConfigured } from "@/lib/listmonk";
 import { InteractiveWorkflow } from "./InteractiveWorkflow";
 import { ChangeLog } from "./ChangeLog";
 import { ActiveProjects } from "./ActiveProjects";
-import { QuickStart } from "./QuickStart";
-import { AgentDashboardSection } from "./AgentDashboardSection";
+import { UsagePrototype } from "./UsagePrototype";
 import { LabDispatch } from "./LabDispatch";
 import { Roadmap } from "./Roadmap";
 
@@ -62,11 +61,8 @@ export function Hero() {
       {/* Workflow Diagram Panel */}
       <InteractiveWorkflow />
 
-      {/* Quick Start Guide */}
-      <QuickStart />
-
-      {/* Agent Dashboard (BETA) */}
-      <AgentDashboardSection />
+      {/* Prototype: Combined Quick Start & Agent Dashboard two-tab Usage section (?variant=A|B|C) */}
+      <UsagePrototype />
 
       {/* Roadmap: upcoming features, directly above the Newsletter form */}
       <Roadmap />
