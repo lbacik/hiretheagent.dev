@@ -25,6 +25,15 @@ body {
   background-size: 24px 24px, 120px 120px, 120px 120px;
 }
 
+.bg-blueprint-panel {
+  background-color: #f1f5fb;
+  background-image:
+    radial-gradient(#c6d3e3 1.2px, transparent 1.2px),
+    linear-gradient(to right, #e7eef8 1px, transparent 1px),
+    linear-gradient(to bottom, #e7eef8 1px, transparent 1px);
+  background-size: 24px 24px, 120px 120px, 120px 120px;
+}
+
 .shadow-soft {
   box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
 }
