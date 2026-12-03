@@ -154,22 +154,34 @@ async function captureChangeLog(page, viewport) {
   console.log(`[${viewport.name}] captured after Load more.`);
 }
 
-// Scrolls #dashboard into view (top-aligned) and screenshots it. Logs
-// horizontal overflow so regressions (e.g. a too-wide filmstrip card) show
-// up as a non-zero value in CI output.
+// Scrolls #quick-start into view (top-aligned), captures the default Quick
+// start tab, then activates the Agent Dashboard tab and captures it as well.
+// Logs horizontal overflow so regressions (e.g. a too-wide filmstrip card)
+// show up as a non-zero value in CI output.
 async function captureDashboard(page, viewport) {
   await page.goto(BASE_URL, { waitUntil: "networkidle0" });
 
-  const dashboard = await page.$("#dashboard");
-  if (!dashboard) {
-    console.log(`[${viewport.name}] dashboard section not rendered; skipping.`);
+  const usageSection = await page.$("#quick-start");
+  if (!usageSection) {
+    console.log(`[${viewport.name}] usage section not rendered; skipping.`);
     return;
   }
 
-  await page.$eval("#dashboard", (el) =>
+  await page.$eval("#quick-start", (el) =>
     el.scrollIntoView({ block: "start", inline: "nearest" }),
   );
   await settle();
+  await page.screenshot({
+    path: path.join(OUT_DIR, `quick-start-${viewport.name}.png`),
+  });
+  console.log(`[${viewport.name}] captured quick-start tab.`);
+
+  const dashboardTab = await page.$('[data-usage-tab="dashboard"]');
+  if (dashboardTab) {
+    await dashboardTab.click();
+    await settle();
+  }
+
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -179,7 +191,7 @@ async function captureDashboard(page, viewport) {
   await page.screenshot({
     path: path.join(OUT_DIR, `dashboard-${viewport.name}.png`),
   });
-  console.log(`[${viewport.name}] captured dashboard.`);
+  console.log(`[${viewport.name}] captured dashboard tab.`);
 }
 
 const browser = await puppeteer.launch(launchOptions);
