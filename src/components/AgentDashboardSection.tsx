@@ -1,6 +1,6 @@
 "use client";
 
-// Agent Dashboard (BETA) content panels:
+// Agent Dashboard content panels:
 // - Scroll-snap filmstrip screenshot carousel (Delivery Workflow blue-tinted panel theme)
 // - Segmented tabs switching between the `deploy-dashboard` skill workflow
 //   (agent-forge v0.5.0+) and "Under the Hood & Docker Compose" direct setup.

@@ -48,7 +48,7 @@ export function Hero() {
           </span>
         </div>
 
-        {/* Lab Dispatch: graduated beta + in-flight initiatives */}
+        {/* Lab Dispatch: in-flight initiatives */}
         <LabDispatch />
       </div>
 

@@ -1478,9 +1478,9 @@ function ToolsLandscapeSvg({
           strokeWidth="1.5"
         />
         <path d="M86 448 H472" stroke="#0284c7" strokeWidth="4" strokeLinecap="round" />
-        <rect x="92" y="470" width="134" height="26" rx="8" fill="#e0f2fe" stroke="#bae6fd" />
+        <rect x="92" y="470" width="84" height="26" rx="8" fill="#e0f2fe" stroke="#bae6fd" />
         <text
-          x="159"
+          x="134"
           y="487"
           textAnchor="middle"
           fill="#0369a1"
@@ -1488,7 +1488,7 @@ function ToolsLandscapeSvg({
           fontWeight="600"
           fontFamily="var(--font-mono), monospace"
         >
-          Web UI · BETA
+          Web UI
         </text>
         <text
           x="466"
@@ -1897,17 +1897,17 @@ function ToolsLandscapeSvg({
           strokeWidth="1.5"
         />
         <path d="M1208 448 H1594" stroke="#d97706" strokeWidth="4" strokeLinecap="round" />
-        <rect x="1214" y="470" width="156" height="26" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+        <rect x="1214" y="470" width="112" height="26" rx="8" fill="#dbeafe" stroke="#93c5fd" />
         <text
-          x="1292"
+          x="1270"
           y="487"
           textAnchor="middle"
-          fill="#92400e"
+          fill="#1d4ed8"
           fontSize="13"
           fontWeight="600"
           fontFamily="var(--font-mono), monospace"
         >
-          Rex · Experimental
+          Rex · Beta
         </text>
         <text
           x="1588"
@@ -2422,7 +2422,7 @@ function ImplementationMockSimulation({
           </span>
         </div>
         <span className="text-[10px] bg-white text-slate-600 border border-slate-200 px-2 py-0.5 rounded font-mono font-medium shadow-2xs">
-          Sid (Production) vs Rex (Experimental)
+          Sid (Production) vs Rex (Beta)
         </span>
       </div>
 
@@ -2639,8 +2639,8 @@ function ImplementationMockSimulation({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-display font-bold text-slate-950 text-base">Rex</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-semibold">
-                  Experimental
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 font-semibold">
+                  Beta
                 </span>
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-xs font-mono text-slate-500">
@@ -2676,7 +2676,7 @@ function ImplementationMockSimulation({
 
               <div className="space-y-1">
                 <div className="font-display font-bold text-amber-950 text-sm">
-                  Still in early development
+                  Available in Beta
                 </div>
                 <p className="text-xs text-amber-900 leading-relaxed font-sans max-w-xs mx-auto">
                   Uses{" "}
@@ -2689,13 +2689,13 @@ function ImplementationMockSimulation({
                     <span>LangChain / LangGraph</span>
                     <ExternalLink className="w-3 h-3 opacity-70" />
                   </a>{" "}
-                  — under active initial development.
+                  — graph-driven workflows, currently in beta testing.
                 </p>
               </div>
 
               <div className="pt-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-red-700 uppercase tracking-wide bg-red-100 border border-red-200 px-3.5 py-1.5 rounded-lg shadow-2xs">
-                  <span>⚠️ Do not use!</span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-blue-700 uppercase tracking-wide bg-blue-100 border border-blue-200 px-3.5 py-1.5 rounded-lg shadow-2xs">
+                  <span>Beta · Expect breaking changes</span>
                 </span>
               </div>
             </div>

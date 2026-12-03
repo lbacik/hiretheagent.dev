@@ -62,6 +62,11 @@ export function ChangeLogFeed({
           className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors min-w-0"
         >
           <span className="truncate">{agent}</span>
+          {agent === "coding-agent" && (
+            <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-mono font-semibold uppercase tracking-wide text-blue-700">
+              Beta
+            </span>
+          )}
           <ArrowUpRight
             className="w-3.5 h-3.5 text-slate-400 shrink-0"
             aria-hidden="true"

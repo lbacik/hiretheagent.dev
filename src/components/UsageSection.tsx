@@ -241,9 +241,7 @@ export function UsageSection() {
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold text-blue-700 uppercase tracking-wider">
               <Activity className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">02 // Agent Dashboard</span>
-              <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px]">
-                BETA
-              </span>
+              <span className="sm:hidden">02 // Dashboard</span>
             </span>
             <span className="hidden sm:inline font-mono text-[11px] font-bold text-slate-500 group-aria-selected:text-blue-600">
               {activeTab === "dashboard" ? "Active" : "Switch →"}
