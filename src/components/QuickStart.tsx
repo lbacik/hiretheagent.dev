@@ -366,7 +366,7 @@ export function QuickStart() {
   return (
     <section
       id="quick-start"
-      className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-28 text-left"
+      className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-36 text-left"
     >
       <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
         <h2 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-950">

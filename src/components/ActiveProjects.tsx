@@ -104,7 +104,7 @@ function PypiIcon({ className = "w-4 h-4 fill-current" }: { className?: string }
 
 export function ActiveProjects() {
   return (
-    <section id="projects" className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-28 text-left">
+    <section id="projects" className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-36 text-left">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-mono font-medium mb-4 shadow-sm">

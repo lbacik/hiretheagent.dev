@@ -1,18 +1,32 @@
-// Server-side data layer for simple-coding-agent Releases. No UI lives here:
-// the version bar and the Change log section consume this module.
+// Server-side data layer for agent Releases (simple-coding-agent and
+// coding-agent). No UI lives here: the version bars and the Change log
+// section consume this module.
 //
 // Caching (see node_modules/next/dist/docs/01-app/02-guides/
-// caching-without-cache-components.md): the single fetch below uses only the
+// caching-without-cache-components.md): the fetch below uses only the
 // fetch Data Cache (`next: { revalidate }`), which keeps serving the stale
 // value while GitHub fails. No `cacheComponents`, no `"use cache"`/`cacheLife`,
 // no `unstable_cache`.
 
-export const RELEASES_URL =
-  "https://api.github.com/repos/lbacik/simple-coding-agent/releases?per_page=100";
+export const AGENT_REPOS = ["simple-coding-agent", "coding-agent"] as const;
+
+export type AgentRepo = (typeof AGENT_REPOS)[number];
 
 export const RELEASES_REVALIDATE_SECONDS = 3600;
 
 export const FRESHNESS_WINDOW_DAYS = 14;
+
+export function releasesApiUrl(agent: AgentRepo): string {
+  return `https://api.github.com/repos/lbacik/${agent}/releases?per_page=100`;
+}
+
+export function agentRepoUrl(agent: AgentRepo): string {
+  return `https://github.com/lbacik/${agent}`;
+}
+
+export function allReleasesUrl(agent: AgentRepo): string {
+  return `${agentRepoUrl(agent)}/releases`;
+}
 
 export type GitHubReleasePayload = {
   tag_name: string;
@@ -58,12 +72,13 @@ function toStableRelease(payload: GitHubReleasePayload): StableRelease {
   };
 }
 
-// The only fetch for Releases. Thrown errors and non-OK responses yield an
-// empty list, for which the UI renders nothing. Until the Release backfill
-// runs the API answers `200 []`, which is a valid "nothing to show".
-export async function getStableReleases(): Promise<StableRelease[]> {
+// The only fetch for Releases of a given agent repository. Thrown errors and
+// non-OK responses yield an empty list, for which the UI renders nothing.
+// Until a repository's Release backfill runs the API answers `200 []`, which
+// is a valid "nothing to show".
+export async function getStableReleases(agent: AgentRepo): Promise<StableRelease[]> {
   try {
-    const res = await fetch(RELEASES_URL, {
+    const res = await fetch(releasesApiUrl(agent), {
       next: { revalidate: RELEASES_REVALIDATE_SECONDS },
     });
     if (!res.ok) return [];

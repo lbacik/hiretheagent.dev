@@ -38,8 +38,8 @@ async function captureVersionBar(page, viewport) {
   await page.goto(BASE_URL, { waitUntil: "networkidle0" });
   await page.evaluate(() => window.scrollTo(0, 0));
 
-  const toggle = await page.$("button[aria-expanded]");
-  if (!toggle) {
+  const toggles = await page.$$("[data-version-bar-toggle]");
+  if (toggles.length === 0) {
     console.log(
       `[${viewport.name}] version bar not rendered (no Releases); skipping.`,
     );
@@ -50,13 +50,23 @@ async function captureVersionBar(page, viewport) {
     path: path.join(OUT_DIR, `version-bar-closed-${viewport.name}.png`),
   });
 
-  await toggle.click();
-  await page.waitForSelector("button[aria-expanded='true']");
-  await settle();
-  await page.screenshot({
-    path: path.join(OUT_DIR, `version-bar-open-${viewport.name}.png`),
-  });
-  console.log(`[${viewport.name}] captured version bar closed + open.`);
+  for (let i = 0; i < toggles.length; i++) {
+    const toggle = toggles[i];
+    const agent = await toggle.evaluate((el) =>
+      el.getAttribute("data-version-bar-toggle"),
+    );
+    await toggle.click();
+    await page.waitForSelector(
+      `[data-version-bar-toggle="${agent}"][aria-expanded="true"]`,
+    );
+    await settle();
+    const filename =
+      i === 0
+        ? `version-bar-open-${viewport.name}.png`
+        : `version-bar-open-${agent}-${viewport.name}.png`;
+    await page.screenshot({ path: path.join(OUT_DIR, filename) });
+    console.log(`[${viewport.name}] captured version bar open (${agent}).`);
+  }
 }
 
 // Centres #articles so the shot includes the hero above and the top of the

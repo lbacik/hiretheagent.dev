@@ -112,9 +112,9 @@ export function NewsletterForm({ available }: { available: boolean }) {
   };
 
   return (
-    <div id="newsletter" className="mt-16 sm:mt-24 max-w-md mx-auto scroll-mt-28">
+    <div id="newsletter" className="mt-16 sm:mt-24 max-w-md mx-auto scroll-mt-36">
       {/* Anchor alias for backward compatibility */}
-      <span id="waitlist" className="scroll-mt-28 -top-28 relative block" />
+      <span id="waitlist" className="scroll-mt-36 -top-36 relative block" />
 
       {/* Newsletter Section Header */}
       <div className="text-center mb-3">

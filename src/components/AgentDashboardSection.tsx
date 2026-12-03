@@ -403,7 +403,7 @@ export function AgentDashboardSection() {
   return (
     <section
       id="dashboard"
-      className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-28 text-left rounded-3xl border border-slate-200/90 bg-white/60 p-6 sm:p-10 shadow-xs"
+      className="mt-20 sm:mt-28 max-w-5xl mx-auto scroll-mt-36 text-left rounded-3xl border border-slate-200/90 bg-white/60 p-6 sm:p-10 shadow-xs"
     >
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

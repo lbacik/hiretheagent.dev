@@ -15,8 +15,7 @@ export const CHANGE_LOG_FILTERS = ["All", "Features", "Fixes"] as const;
 
 export type ChangeLogFilter = (typeof CHANGE_LOG_FILTERS)[number];
 
-export const ALL_RELEASES_URL =
-  "https://github.com/lbacik/simple-coding-agent/releases";
+export { allReleasesUrl } from "./releases";
 
 type ChangeLogReleaseRow = {
   key: string;

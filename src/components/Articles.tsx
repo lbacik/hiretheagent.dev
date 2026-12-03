@@ -29,7 +29,7 @@ export function Articles() {
   if (articles.length === 0) return null;
 
   return (
-    <section id="articles" className="scroll-mt-28">
+    <section id="articles" className="scroll-mt-36">
       <div className="mt-12 sm:mt-16 mb-12 sm:mb-16 max-w-5xl lg:max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 text-left">
           <div>
