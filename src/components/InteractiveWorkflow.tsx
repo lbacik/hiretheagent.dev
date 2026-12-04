@@ -17,6 +17,8 @@ import {
   ExternalLink,
   RefreshCw,
   ListTodo,
+  ListChecks,
+  BookOpen,
   Maximize2,
   Layers,
   Network,
@@ -30,6 +32,11 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { WorkflowSimulationHUD } from "./WorkflowSimulationHUD";
+import { getArticles } from "@/lib/articles";
+
+const AUTOPILOT_ARTICLE = getArticles().find(
+  (article) => article.title === "Agents on Autopilot",
+);
 
 const ECOSYSTEM_REPOS = [
   {
@@ -2317,61 +2324,110 @@ function IdeaMockSimulation() {
 
 function PlanningMockSimulation() {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col h-full font-mono text-xs">
-      <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ListTodo className="w-3.5 h-3.5 text-blue-600" />
-          <span className="text-[11px] text-slate-700 font-semibold">
-            GitHub Issue #142 (ready-for-agent)
+    <div className="flex flex-col gap-3 h-full font-mono text-xs">
+      {/* Pure GitHub Issue Mock Card */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+        <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ListTodo className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+            <span className="text-[11px] text-slate-700 font-semibold">
+              GitHub Issue #142 (ready-for-agent)
+            </span>
+          </div>
+          <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded text-[10px] font-bold">
+            Open
           </span>
         </div>
-        <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded text-[10px] font-bold">
-          Open
-        </span>
+
+        <div className="p-4 sm:p-5 space-y-3.5">
+          <div>
+            <h5 className="font-display font-bold text-slate-950 text-sm leading-snug">
+              Fix token refresh mutex lock during concurrent HTTP 401 re-auth
+            </h5>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              <span className="bg-blue-600 text-white font-bold px-2 py-0.5 rounded text-[10px] shadow-sm">
+                ready-for-agent
+              </span>
+              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] border border-slate-200">
+                backend
+              </span>
+              <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-[10px] border border-purple-200">
+                docker-sandbox
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
+              Acceptance Criteria (DoD)
+            </div>
+            <ul className="space-y-1.5 text-slate-700 text-[11px]">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                Add unit test simulating 5 simultaneous 401 refresh requests.
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                Ensure refresh endpoint is invoked exactly once.
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                All existing middleware unit &amp; integration tests pass.
+              </li>
+            </ul>
+          </div>
+
+          <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 text-[11px] flex items-center justify-between gap-2">
+            <span>DELIVERABLE: Ready for autonomous agent dispatch.</span>
+            <span className="text-[10px] font-bold text-blue-700 shrink-0">
+              Webhook Active
+            </span>
+          </div>
+        </div>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-4 flex-1">
-        <div>
-          <h5 className="font-display font-bold text-slate-950 text-sm leading-snug">
-            Fix token refresh mutex lock during concurrent HTTP 401 re-auth
-          </h5>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="bg-blue-600 text-white font-bold px-2 py-0.5 rounded text-[10px] shadow-sm">
-              ready-for-agent
-            </span>
-            <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] border border-slate-200">
-              backend
-            </span>
-            <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-[10px] border border-purple-200">
-              docker-sandbox
-            </span>
+      {/* Detached Blueprint Companion: coding-agent triage-v4 */}
+      <div className="mt-auto rounded-2xl border border-dashed border-indigo-300 bg-blueprint-panel p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" aria-hidden="true" />
+            <span>Automate Planning with coding-agent</span>
           </div>
+          <code className="text-[10px] px-2 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200 font-semibold whitespace-nowrap">
+            triage-v4 · agent:triage
+          </code>
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-          <div className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
-            Acceptance Criteria (DoD)
-          </div>
-          <ul className="space-y-1.5 text-slate-700 text-[11px]">
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-              Add unit test simulating 5 simultaneous 401 refresh requests.
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-              Ensure refresh endpoint is invoked exactly once.
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-              All existing middleware unit &amp; integration tests pass.
-            </li>
-          </ul>
-        </div>
-
-        <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 text-[11px] flex items-center justify-between">
-          <span>DELIVERABLE: Ready for autonomous agent dispatch.</span>
-          <span className="text-[10px] font-bold text-blue-700">Webhook Active</span>
-        </div>
+        <a
+          href="#agents-workflow-triage"
+          className="group block rounded-xl bg-white/95 hover:bg-white border border-indigo-200/90 hover:border-indigo-400 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          <article className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
+                <ListChecks className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <p className="text-xs font-sans text-slate-700 leading-relaxed">
+                Let{" "}
+                <strong className="font-mono text-[11px] text-slate-900 whitespace-nowrap">
+                  coding-agent
+                </strong>{" "}
+                run{" "}
+                <strong className="font-mono text-[11px] text-indigo-700 whitespace-nowrap">
+                  triage-v4
+                </strong>{" "}
+                on raw issues — producing a triage brief, draft PR, and optional handoff to implementation.
+              </p>
+            </div>
+            <span className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 text-indigo-700 group-hover:text-white border border-indigo-200 group-hover:border-indigo-600 text-[11px] font-bold transition-colors">
+              <span>Available Agents</span>
+              <ArrowDown
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </article>
+        </a>
       </div>
     </div>
   );
@@ -2544,85 +2600,174 @@ function ReviewMockSimulation({
   onApprove: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col h-full font-mono text-xs">
-      <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <GitPullRequest className="w-3.5 h-3.5 text-purple-600" />
-          <span className="text-[11px] text-slate-800 font-semibold">
-            PR #287: Fix token refresh mutex lock
+    <div className="flex flex-col gap-3 h-full font-mono text-xs">
+      {/* Pure GitHub PR Review Mock Card */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+        <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <GitPullRequest className="w-3.5 h-3.5 text-purple-600" aria-hidden="true" />
+            <span className="text-[11px] text-slate-800 font-semibold">
+              PR #287: Fix token refresh mutex lock
+            </span>
+          </div>
+          <span className="bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 rounded text-[10px] font-bold">
+            Review Pending
           </span>
         </div>
-        <span className="bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 rounded text-[10px] font-bold">
-          Review Pending
-        </span>
+
+        <div className="p-4 sm:p-5 space-y-3.5">
+          {/* Verification Check List */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Merge Gate Checks
+            </div>
+            <div className="space-y-1.5 text-[11px]">
+              <div className="flex items-center justify-between text-emerald-700 font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Acceptance criteria met
+                </span>
+                <span>Passed</span>
+              </div>
+              <div className="flex items-center justify-between text-emerald-700 font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Docker sandbox tests
+                </span>
+                <span>14/14 Passed</span>
+              </div>
+              <div className="flex items-center justify-between text-amber-700 font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" /> Human reviewer sign-off
+                </span>
+                <span>{mergeApproved ? "Approved ✓" : "Awaiting Decision"}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Panel */}
+          {mergeApproved ? (
+            <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 text-center animate-in fade-in zoom-in-95">
+              <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-1">
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div className="font-display font-bold text-slate-900 text-sm">
+                Pull Request Merged into main!
+              </div>
+              <div className="text-[11px] text-slate-600 mt-0.5">
+                Isolated sandbox cleaned up. Issue #142 closed automatically.
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="text-[11px] text-slate-600">
+                As a human tech lead, evaluate the code diff and either approve the PR or request adjustments:
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={onRequestChanges}
+                  className="p-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold transition-all text-center cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                  <span>Request Changes (Rework)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onApprove}
+                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all text-center cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
+                >
+                  <GitMerge className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Approve &amp; Merge PR</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-4 flex-1">
-        {/* Verification Check List */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Merge Gate Checks
-          </div>
-          <div className="space-y-1.5 text-[11px]">
-            <div className="flex items-center justify-between text-emerald-700 font-semibold">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Acceptance criteria met
-              </span>
-              <span>Passed</span>
-            </div>
-            <div className="flex items-center justify-between text-emerald-700 font-semibold">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Docker sandbox tests
-              </span>
-              <span>14/14 Passed</span>
-            </div>
-            <div className="flex items-center justify-between text-amber-700 font-semibold">
-              <span className="flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5" /> Human reviewer sign-off
-              </span>
-              <span>{mergeApproved ? "Approved ✓" : "Awaiting Decision"}</span>
-            </div>
-          </div>
+      {/* Detached Blueprint Companion: coding-agent merge-v4 & Auto-merge */}
+      <div className="mt-auto rounded-2xl border border-dashed border-indigo-300 bg-blueprint-panel p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" aria-hidden="true" />
+            <span>Autonomous Merge &amp; Autopilot Options</span>
+          </span>
+          <span className="text-slate-500 font-medium normal-case">Optional</span>
         </div>
 
-        {/* Action Panel */}
-        {mergeApproved ? (
-          <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center animate-in fade-in zoom-in-95">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-1">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div className="font-display font-bold text-slate-900 text-sm">
-              Pull Request Merged into main!
-            </div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              Isolated sandbox cleaned up. Issue #142 closed automatically.
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <div className="text-[11px] text-slate-600">
-              As a human tech lead, evaluate the code diff and either approve the PR or request adjustments:
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={onRequestChanges}
-                className="p-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold transition-all text-center cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-amber-700" />
-                <span>Request Changes (Rework)</span>
-              </button>
-              <button
-                type="button"
-                onClick={onApprove}
-                className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all text-center cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
-              >
-                <GitMerge className="w-3.5 h-3.5" />
-                <span>Approve &amp; Merge PR</span>
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="space-y-2">
+          {/* Row 1: coding-agent merge-v4 */}
+          <a
+            href="#agents-workflow-merge"
+            className="group block rounded-xl bg-white/95 hover:bg-white border border-indigo-200/90 hover:border-indigo-400 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <article className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <GitMerge className="w-3.5 h-3.5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-display font-bold text-slate-950 text-xs whitespace-nowrap">
+                      coding-agent · merge-v4
+                    </span>
+                    <code className="text-[10px] px-1.5 py-0.25 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                      agent:merge
+                    </code>
+                  </div>
+                  <p className="text-[11px] font-sans text-slate-600 leading-snug mt-0.5">
+                    Fixes failing CI, self-reviews, syncs base &amp; resolves conflicts automatically.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center justify-center gap-1 self-start sm:self-center shrink-0 sm:min-w-[132px] px-2.5 py-1.5 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 text-indigo-700 group-hover:text-white border border-indigo-200 group-hover:border-indigo-600 text-[10.5px] font-bold transition-colors">
+                <span>merge-v4</span>
+                <ArrowDown
+                  className="w-3 h-3 transition-transform group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </article>
+          </a>
+
+          {/* Row 2: Auto-merge + "Agents on Autopilot" Medium article */}
+          {AUTOPILOT_ARTICLE && (
+            <a
+              href={AUTOPILOT_ARTICLE.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block rounded-xl bg-white/95 hover:bg-white border border-amber-200/90 hover:border-amber-400 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            >
+              <article className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-display font-bold text-slate-950 text-xs">
+                        Auto-merge · Unattended PRs
+                      </span>
+                      <span className="text-[10px] px-1.5 py-0.25 rounded bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                        Medium · {AUTOPILOT_ARTICLE.readingTime}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-sans text-slate-600 leading-snug mt-0.5">
+                      Arm GitHub auto-merge behind deterministic CI gates — read{" "}
+                      <strong className="text-slate-900">
+                        &ldquo;{AUTOPILOT_ARTICLE.title}&rdquo;
+                      </strong>
+                      .
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center justify-center gap-1 self-start sm:self-center shrink-0 sm:min-w-[132px] px-2.5 py-1.5 rounded-lg bg-amber-50 group-hover:bg-amber-600 text-amber-900 group-hover:text-white border border-amber-200 group-hover:border-amber-600 text-[10.5px] font-bold transition-colors">
+                  <span>Read article</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </span>
+              </article>
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

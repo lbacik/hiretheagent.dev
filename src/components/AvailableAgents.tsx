@@ -517,6 +517,40 @@ export function AvailableAgents() {
     {},
   );
 
+  // Sync selected workflow tab with #agents-workflow-{triage|implement|merge}
+  // hash links from Delivery Workflow Stage 02 / Stage 04 companion panels.
+  useEffect(() => {
+    const parseWorkflowHash = (hash: string): CodingWorkflowId | null => {
+      if (hash === "#agents-workflow-triage") return "triage";
+      if (hash === "#agents-workflow-implement") return "implement";
+      if (hash === "#agents-workflow-merge") return "merge";
+      return null;
+    };
+
+    const syncFromHash = (hash: string) => {
+      const wf = parseWorkflowHash(hash);
+      if (wf) setSelectedWorkflow(wf);
+    };
+
+    syncFromHash(window.location.hash);
+
+    const onHashChange = () => syncFromHash(window.location.hash);
+    const onDocClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.("a[href]");
+      const href = anchor?.getAttribute("href");
+      if (!href) return;
+      const wf = parseWorkflowHash(href);
+      if (wf) setSelectedWorkflow(wf);
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    document.addEventListener("click", onDocClick);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      document.removeEventListener("click", onDocClick);
+    };
+  }, []);
+
   const activeWorkflow =
     CODING_WORKFLOW_DIAGRAMS.find((w) => w.id === selectedWorkflow) ??
     CODING_WORKFLOW_DIAGRAMS[1];
@@ -745,7 +779,22 @@ export function AvailableAgents() {
             </div>
 
             {/* Right: coding-agent Workflow Routes (triage / implement / merge) */}
-            <div className="p-4 sm:p-5 border-t md:border-t-0 border-slate-200 flex flex-col gap-3 min-w-0">
+            <div className="relative p-4 sm:p-5 border-t md:border-t-0 border-slate-200 flex flex-col gap-3 min-w-0">
+              <span
+                id="agents-workflow-triage"
+                aria-hidden="true"
+                className="absolute top-0 left-0 scroll-mt-[var(--sticky-content-offset)] pointer-events-none"
+              />
+              <span
+                id="agents-workflow-implement"
+                aria-hidden="true"
+                className="absolute top-0 left-0 scroll-mt-[var(--sticky-content-offset)] pointer-events-none"
+              />
+              <span
+                id="agents-workflow-merge"
+                aria-hidden="true"
+                className="absolute top-0 left-0 scroll-mt-[var(--sticky-content-offset)] pointer-events-none"
+              />
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
                   <span className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-800">
