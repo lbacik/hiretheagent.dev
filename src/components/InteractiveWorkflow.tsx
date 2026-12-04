@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
   Sparkles,
@@ -30,6 +31,17 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { WorkflowSimulationHUD } from "./WorkflowSimulationHUD";
+import { PrototypeSwitcher } from "./PrototypeSwitcher";
+import {
+  STAGE_AUTOMATION_VARIANTS,
+  Stage02VariantA,
+  Stage02VariantB,
+  Stage02VariantC,
+  Stage04VariantA,
+  Stage04VariantB,
+  Stage04VariantC,
+  type StageAutomationVariantKey,
+} from "./StageAutomationPrototype";
 
 const ECOSYSTEM_REPOS = [
   {
@@ -213,6 +225,58 @@ const STEPS: StepData[] = [
   },
 ];
 
+// PROTOTYPE (throwaway): Bridges ?variant= and ?step= search params into InteractiveWorkflow
+// and mounts the floating bottom PrototypeSwitcher.
+function StageAutomationPrototypeBridge({
+  activeStep,
+  onVariantChange,
+  onSelectStep,
+}: {
+  activeStep: number;
+  onVariantChange: (v: StageAutomationVariantKey) => void;
+  onSelectStep: (stepIdx: number) => void;
+}) {
+  const searchParams = useSearchParams();
+  const appliedStepRef = useRef<string | null>(null);
+
+  const rawVariant = searchParams.get("variant");
+  const resolvedVariant: StageAutomationVariantKey =
+    rawVariant === "A" || rawVariant === "B" || rawVariant === "C"
+      ? rawVariant
+      : "A";
+
+  useEffect(() => {
+    onVariantChange(resolvedVariant);
+  }, [onVariantChange, resolvedVariant]);
+
+  const rawStep = searchParams.get("step");
+  useEffect(() => {
+    if (!rawStep || appliedStepRef.current === rawStep) return;
+    appliedStepRef.current = rawStep;
+    const normalized = rawStep.toLowerCase();
+    if (normalized === "2" || normalized === "02" || normalized === "planning") {
+      onSelectStep(1);
+    } else if (normalized === "4" || normalized === "04" || normalized === "review") {
+      onSelectStep(3);
+    }
+  }, [onSelectStep, rawStep]);
+
+  const stepLabel =
+    activeStep === 1
+      ? "Stage 02"
+      : activeStep === 3
+        ? "Stage 04"
+        : `Stage 0${activeStep + 1}`;
+
+  return (
+    <PrototypeSwitcher
+      variants={STAGE_AUTOMATION_VARIANTS}
+      activeStepLabel={stepLabel}
+      onSelectStep={onSelectStep}
+    />
+  );
+}
+
 export function InteractiveWorkflow() {
   const [activePrimaryTab, setActivePrimaryTab] = useState<"workflow" | "ecosystem">(
     "workflow",
@@ -220,6 +284,8 @@ export function InteractiveWorkflow() {
   // Default mode is Architecture Diagram ("blueprint") as requested
   const [viewMode, setViewMode] = useState<"blueprint" | "interactive">("blueprint");
   const [activeStep, setActiveStep] = useState(0);
+  const [prototypeVariant, setPrototypeVariant] =
+    useState<StageAutomationVariantKey>("A");
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSimulationHUDOpen, setIsSimulationHUDOpen] = useState(false);
   const [feedbackFlash, setFeedbackFlash] = useState(false);
@@ -994,18 +1060,55 @@ export function InteractiveWorkflow() {
                 {/* Right Column: Realistic Interactive Mock Simulation */}
                 <div className="lg:col-span-7">
                   {activeStep === 0 && <IdeaMockSimulation />}
-                  {activeStep === 1 && <PlanningMockSimulation />}
+                  {activeStep === 1 &&
+                    (prototypeVariant === "A" ? (
+                      <Stage02VariantA />
+                    ) : prototypeVariant === "B" ? (
+                      <Stage02VariantB />
+                    ) : prototypeVariant === "C" ? (
+                      <Stage02VariantC />
+                    ) : (
+                      <PlanningMockSimulation />
+                    ))}
                   {activeStep === 2 && <ImplementationMockSimulation />}
-                  {activeStep === 3 && (
-                    <ReviewMockSimulation
-                      mergeApproved={mergeApproved}
-                      onRequestChanges={handleTriggerFeedbackLoop}
-                      onApprove={() => {
-                        setMergeApproved(true);
-                        setTimeout(() => setMergeApproved(false), 2500);
-                      }}
-                    />
-                  )}
+                  {activeStep === 3 &&
+                    (prototypeVariant === "A" ? (
+                      <Stage04VariantA
+                        mergeApproved={mergeApproved}
+                        onRequestChanges={handleTriggerFeedbackLoop}
+                        onApprove={() => {
+                          setMergeApproved(true);
+                          setTimeout(() => setMergeApproved(false), 2500);
+                        }}
+                      />
+                    ) : prototypeVariant === "B" ? (
+                      <Stage04VariantB
+                        mergeApproved={mergeApproved}
+                        onRequestChanges={handleTriggerFeedbackLoop}
+                        onApprove={() => {
+                          setMergeApproved(true);
+                          setTimeout(() => setMergeApproved(false), 2500);
+                        }}
+                      />
+                    ) : prototypeVariant === "C" ? (
+                      <Stage04VariantC
+                        mergeApproved={mergeApproved}
+                        onRequestChanges={handleTriggerFeedbackLoop}
+                        onApprove={() => {
+                          setMergeApproved(true);
+                          setTimeout(() => setMergeApproved(false), 2500);
+                        }}
+                      />
+                    ) : (
+                      <ReviewMockSimulation
+                        mergeApproved={mergeApproved}
+                        onRequestChanges={handleTriggerFeedbackLoop}
+                        onApprove={() => {
+                          setMergeApproved(true);
+                          setTimeout(() => setMergeApproved(false), 2500);
+                        }}
+                      />
+                    ))}
                 </div>
               </div>
 
@@ -1218,6 +1321,26 @@ export function InteractiveWorkflow() {
         onTogglePlay={(playing) => setIsPlaying(playing)}
         onRequestChangesRework={handleTriggerFeedbackLoop}
       />
+
+      {/* PROTOTYPE (throwaway): Floating variant switcher (dev only) */}
+      <Suspense fallback={null}>
+        <StageAutomationPrototypeBridge
+          activeStep={activeStep}
+          onVariantChange={setPrototypeVariant}
+          onSelectStep={(stepIdx) => {
+            setActivePrimaryTab("workflow");
+            setViewMode("interactive");
+            setActiveStep(stepIdx);
+            setIsPlaying(false);
+            requestAnimationFrame(() => {
+              stagesSectionRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              });
+            });
+          }}
+        />
+      </Suspense>
     </div>
   );
 }
