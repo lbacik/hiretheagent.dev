@@ -70,14 +70,13 @@ const CODING_AGENT = {
   repo: "coding-agent",
   fullRepo: "lbacik/coding-agent",
   url: "https://github.com/lbacik/coding-agent",
-  workflowsUrl: "https://github.com/lbacik/agent-workflows",
+  workflowsUrl: "https://github.com/lbacik/agent-workflows/tree/main",
   status: "Beta",
   archetype: "Declarative Step-Workflow Worker",
   tagline:
     "Declarative YAML step graphs for triage, implementation, and merge recovery.",
   tags: [
     "YAML v4 Workflows",
-    "Triage · Implement · Merge",
     "4-Meter Ceilings",
     "Read-Only Rootfs",
     "JUnit Evidence",
@@ -714,14 +713,14 @@ export function AvailableAgents() {
               <button
                 type="button"
                 onClick={() => setActiveDiagram(SIMPLE_DIAGRAM)}
-                className="group relative rounded-xl border border-slate-200 hover:border-emerald-400 bg-white overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer text-left"
+                className="group relative md:flex-1 flex flex-col rounded-xl border border-slate-200 hover:border-emerald-400 bg-white overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer text-left"
               >
-                <div className="h-44 sm:h-48 w-full overflow-hidden bg-white p-2 flex items-start justify-center">
+                <div className="relative h-44 sm:h-48 md:h-auto md:flex-1 md:min-h-48 w-full overflow-hidden bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={SIMPLE_DIAGRAM.src}
                     alt={SIMPLE_DIAGRAM.title}
-                    className="w-full h-full object-contain object-top transition-transform duration-200 group-hover:scale-[1.02]"
+                    className="absolute inset-0 w-full h-full p-2 object-contain object-top transition-transform duration-200 group-hover:scale-[1.02]"
                   />
                 </div>
                 <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition-colors flex items-center justify-center">
@@ -747,45 +746,64 @@ export function AvailableAgents() {
 
             {/* Right: coding-agent Workflow Routes (triage / implement / merge) */}
             <div className="p-4 sm:p-5 border-t md:border-t-0 border-slate-200 flex flex-col gap-3 min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
-                <div
-                  role="tablist"
-                  aria-label="coding-agent workflow diagrams"
-                  className="inline-flex items-center rounded-lg bg-white border border-slate-200 p-0.5 shadow-2xs"
-                >
-                  {CODING_WORKFLOW_DIAGRAMS.map((wf, idx) => {
-                    const wfId = wf.id as CodingWorkflowId;
-                    const active = wfId === activeWorkflow.id;
-                    const Icon = WORKFLOW_ICON_MAP[wfId];
-                    return (
-                      <button
-                        key={wf.id}
-                        ref={(el) => {
-                          tabRefs.current[wfId] = el;
-                        }}
-                        id={`coding-workflow-tab-${wf.id}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        aria-controls="coding-workflow-diagram-panel"
-                        tabIndex={active ? 0 : -1}
-                        onClick={() => setSelectedWorkflow(wfId)}
-                        onKeyDown={(e) => handleWorkflowTabKeyDown(e, idx)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition-all cursor-pointer ${
-                          active
-                            ? "bg-indigo-600 text-white shadow-2xs"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                        }`}
-                      >
-                        <Icon className="w-3 h-3" aria-hidden="true" />
-                        <span>{wf.shortLabel}</span>
-                      </button>
-                    );
-                  })}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-800">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                    <span>Ready-to-use workflow config examples</span>
+                  </span>
+                  <a
+                    href={CODING_AGENT.workflowsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono font-semibold text-indigo-700 hover:text-indigo-900 underline decoration-indigo-300 hover:decoration-indigo-600 underline-offset-2 shrink-0 transition-colors"
+                  >
+                    <GithubMark className="w-3 h-3 fill-current" />
+                    <span>agent-workflows</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
                 </div>
-                <code className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  {activeWorkflow.triggerLabel}
-                </code>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
+                  <div
+                    role="tablist"
+                    aria-label="coding-agent workflow diagrams"
+                    className="inline-flex items-center rounded-lg bg-white border border-slate-200 p-0.5 shadow-2xs"
+                  >
+                    {CODING_WORKFLOW_DIAGRAMS.map((wf, idx) => {
+                      const wfId = wf.id as CodingWorkflowId;
+                      const active = wfId === activeWorkflow.id;
+                      const Icon = WORKFLOW_ICON_MAP[wfId];
+                      return (
+                        <button
+                          key={wf.id}
+                          ref={(el) => {
+                            tabRefs.current[wfId] = el;
+                          }}
+                          id={`coding-workflow-tab-${wf.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          aria-controls="coding-workflow-diagram-panel"
+                          tabIndex={active ? 0 : -1}
+                          onClick={() => setSelectedWorkflow(wfId)}
+                          onKeyDown={(e) => handleWorkflowTabKeyDown(e, idx)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition-all cursor-pointer ${
+                            active
+                              ? "bg-indigo-600 text-white shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                          }`}
+                        >
+                          <Icon className="w-3 h-3" aria-hidden="true" />
+                          <span>{wf.shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <code className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {activeWorkflow.triggerLabel}
+                  </code>
+                </div>
               </div>
 
               <div
