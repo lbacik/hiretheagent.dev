@@ -11,12 +11,14 @@ import {
 } from "react";
 import {
   ArrowUpRight,
+  Blocks,
   Code2,
   Cpu,
   FileCode2,
   GitBranch,
   GitMerge,
   GitPullRequest,
+  Link2,
   ListChecks,
   Maximize2,
   ShieldCheck,
@@ -50,13 +52,14 @@ const SIMPLE_AGENT = {
   status: "Available",
   archetype: "Single-Process Runner",
   tagline: "Fastest path from a labeled GitHub issue to a verified PR.",
-  tags: [
-    "Single-Process",
-    "Claude Agent SDK",
-    "Auto-Rebase",
-    "Worker Pools",
-    "Meta / Anthropic",
-  ],
+  tags: ["Single-Process", "Claude Agent SDK", "Auto-Rebase"],
+  engine: {
+    name: "Claude Agent SDK",
+    url: "https://code.claude.com/docs/en/agent-sdk/overview",
+    host: "code.claude.com",
+    comparisonCopy:
+      "Runs on Anthropic's single-process agent loop with native tool execution, session control, and PreToolUse safety hooks.",
+  },
   configSnippet: `# .env (single-process defaults)
 TARGET_REPO=owner/repo
 GITHUB_TOKEN=github_pat_...
@@ -77,10 +80,17 @@ const CODING_AGENT = {
     "Declarative YAML step graphs for triage, implementation, and merge recovery.",
   tags: [
     "YAML v4 Workflows",
+    "LangChain",
     "4-Meter Ceilings",
     "Read-Only Rootfs",
-    "JUnit Evidence",
   ],
+  engine: {
+    name: "LangChain",
+    url: "https://www.langchain.com/",
+    host: "langchain.com",
+    comparisonCopy:
+      "Drives provider-agnostic LLM calls, structured tool orchestration, and composable nodes inside declarative YAML v4 step graphs.",
+  },
   configSnippet: `# workflow.yml (version: 4 · agent-workflows)
 workflows:
   implement:
@@ -653,18 +663,36 @@ export function AvailableAgents() {
                   {SIMPLE_AGENT.status}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed md:flex-1 md:flex md:items-center">
                 {SIMPLE_AGENT.tagline}
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {SIMPLE_AGENT.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-mono font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
+                {SIMPLE_AGENT.tags.map((tag) =>
+                  tag === SIMPLE_AGENT.engine.name ? (
+                    <a
+                      key={tag}
+                      href={SIMPLE_AGENT.engine.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Built on ${SIMPLE_AGENT.engine.name} (${SIMPLE_AGENT.engine.host})`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 hover:border-emerald-400 text-[10px] font-mono font-bold text-emerald-800 transition-colors shadow-2xs"
+                    >
+                      <Blocks className="w-2.5 h-2.5" aria-hidden="true" />
+                      <span>{tag}</span>
+                      <ArrowUpRight
+                        className="w-2.5 h-2.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ) : (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-mono font-semibold text-slate-700"
+                    >
+                      {tag}
+                    </span>
+                  ),
+                )}
               </div>
             </article>
 
@@ -689,18 +717,36 @@ export function AvailableAgents() {
                   {CODING_AGENT.status}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed md:flex-1 md:flex md:items-center">
                 {CODING_AGENT.tagline}
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {CODING_AGENT.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-mono font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
+                {CODING_AGENT.tags.map((tag) =>
+                  tag === CODING_AGENT.engine.name ? (
+                    <a
+                      key={tag}
+                      href={CODING_AGENT.engine.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Built on ${CODING_AGENT.engine.name} (${CODING_AGENT.engine.host})`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 hover:border-indigo-400 text-[10px] font-mono font-bold text-indigo-800 transition-colors shadow-2xs"
+                    >
+                      <Link2 className="w-2.5 h-2.5" aria-hidden="true" />
+                      <span>{tag}</span>
+                      <ArrowUpRight
+                        className="w-2.5 h-2.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ) : (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-mono font-semibold text-slate-700"
+                    >
+                      {tag}
+                    </span>
+                  ),
+                )}
               </div>
             </article>
           </div>
@@ -899,6 +945,57 @@ export function AvailableAgents() {
 
           {/* Synchronized Comparison Rows */}
           <div className="divide-y divide-slate-100">
+            {/* Built On / Runtime Row */}
+            <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-slate-200/80 bg-gradient-to-r from-emerald-50/35 via-white to-indigo-50/35">
+              <div className="p-4 sm:px-6 sm:py-4 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                    <Blocks
+                      className="w-3.5 h-3.5 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>Built On / Runtime</span>
+                  </div>
+                  <a
+                    href={SIMPLE_AGENT.engine.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-emerald-300 hover:border-emerald-500 text-[11px] font-mono font-bold text-emerald-800 hover:text-emerald-950 shadow-2xs transition-colors"
+                  >
+                    <span>{SIMPLE_AGENT.engine.name}</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                  {SIMPLE_AGENT.engine.comparisonCopy}
+                </p>
+              </div>
+
+              <div className="p-4 sm:px-6 sm:py-4 border-t md:border-t-0 border-slate-100 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700">
+                    <Blocks
+                      className="w-3.5 h-3.5 text-indigo-600"
+                      aria-hidden="true"
+                    />
+                    <span>Built On / Runtime</span>
+                  </div>
+                  <a
+                    href={CODING_AGENT.engine.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-indigo-300 hover:border-indigo-500 text-[11px] font-mono font-bold text-indigo-800 hover:text-indigo-950 shadow-2xs transition-colors"
+                  >
+                    <span>{CODING_AGENT.engine.name}</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                  {CODING_AGENT.engine.comparisonCopy}
+                </p>
+              </div>
+            </div>
+
             {COMPARISON_ROWS.map((row) => {
               const Icon = row.icon;
               return (
