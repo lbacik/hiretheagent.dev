@@ -5,6 +5,7 @@ import { isAltchaConfigured } from "@/lib/altcha";
 import { isNewsletterConfigured } from "@/lib/listmonk";
 import { InteractiveWorkflow } from "./InteractiveWorkflow";
 import { AvailableAgents } from "./AvailableAgents";
+import { Toolbox } from "./Toolbox";
 import { ChangeLog } from "./ChangeLog";
 import { ActiveProjects } from "./ActiveProjects";
 import { UsageSection } from "./UsageSection";
@@ -64,6 +65,9 @@ export function Hero() {
 
       {/* Side-by-side comparison of available agents (simple-coding-agent vs coding-agent) */}
       <AvailableAgents />
+
+      {/* Compact Ecosystem Toolbox (agent-forge, agent-dashboard, agent-orchestrator, agent-workflows) */}
+      <Toolbox />
 
       {/* Two-tab Usage deck: Quick start (default) & Agent Dashboard */}
       <UsageSection />
