@@ -4,6 +4,7 @@ import { NewsletterForm } from "./NewsletterForm";
 import { isAltchaConfigured } from "@/lib/altcha";
 import { isNewsletterConfigured } from "@/lib/listmonk";
 import { InteractiveWorkflow } from "./InteractiveWorkflow";
+import { AvailableAgents } from "./AvailableAgents";
 import { ChangeLog } from "./ChangeLog";
 import { ActiveProjects } from "./ActiveProjects";
 import { UsageSection } from "./UsageSection";
@@ -60,6 +61,9 @@ export function Hero() {
 
       {/* Workflow Diagram Panel */}
       <InteractiveWorkflow />
+
+      {/* Side-by-side comparison of available agents (simple-coding-agent vs coding-agent) */}
+      <AvailableAgents />
 
       {/* Two-tab Usage deck: Quick start (default) & Agent Dashboard */}
       <UsageSection />
