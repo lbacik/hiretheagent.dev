@@ -20,6 +20,14 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
+    name: "coding-agent",
+    repoUrl: "https://github.com/lbacik/coding-agent",
+    category: "Core Agent Engine",
+    description:
+      "Declarative step-workflow coding agent built on LangGraph that runs YAML-defined triage, implementation, and merge pipelines in isolated Docker sandboxes.",
+    tags: ["Python", "LangGraph", "Docker", "YAML Workflows"],
+  },
+  {
     name: "simple-coding-agent",
     repoUrl: "https://github.com/lbacik/simple-coding-agent",
     category: "Core Agent Engine",
@@ -115,14 +123,18 @@ export function ActiveProjects() {
         <h2 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-950 leading-tight">
           Projects{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 font-mono">
+            coding-agent
+          </span>{" "}
+          &amp;{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 font-mono">
             simple-coding-agent
           </span>{" "}
-          is already working on today!
+          are already working on today!
         </h2>
 
         <p className="mt-3 text-sm sm:text-base text-slate-600 font-sans leading-relaxed max-w-2xl mx-auto">
-          Real-world repositories, production applications, and developer tools where our autonomous agent
-          actively resolves issues, runs isolated Docker verification suites, and delivers verified Pull Requests.
+          Real-world repositories, production applications, and developer tools where our autonomous agents
+          actively resolve issues, run isolated Docker verification suites, and deliver verified Pull Requests.
         </p>
       </div>
 
