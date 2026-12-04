@@ -6,11 +6,11 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
-  Boxes,
   Compass,
   Mail,
   Menu,
   Workflow,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -47,7 +47,7 @@ export function Header() {
   // Auto-close mobile menu when resizing to desktop view
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 640) {
+      if (window.innerWidth >= 1024) {
         setIsOpen(false);
       }
     };
@@ -74,10 +74,10 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation & Actions */}
-        <div className="hidden sm:flex items-center gap-4 text-xs font-mono">
+        <div className="hidden lg:flex items-center gap-4 text-xs font-mono">
           <a
             href="#quick-start"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 text-blue-700 hover:text-blue-800 font-semibold transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 text-blue-700 hover:text-blue-800 font-semibold transition-all shadow-xs whitespace-nowrap"
           >
             <Zap className="w-3.5 h-3.5 text-blue-600 fill-blue-500/20" aria-hidden="true" />
             <span>Quick start</span>
@@ -85,7 +85,7 @@ export function Header() {
           {hasArticles && (
             <a
               href="#articles"
-              className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors"
+              className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true" />
               <span>Articles</span>
@@ -93,28 +93,35 @@ export function Header() {
           )}
           <a
             href="#workflow"
-            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors"
+            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Workflow className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true" />
             <span>Workflow</span>
           </a>
           <a
-            href="#projects"
-            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors"
+            href="#agents"
+            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
-            <Boxes className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true" />
-            <span>Projects</span>
+            <Bot className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true" />
+            <span>Agents</span>
+          </a>
+          <a
+            href="#toolbox"
+            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <Wrench className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" aria-hidden="true" />
+            <span>Toolbox</span>
           </a>
           <a
             href="#roadmap"
-            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors"
+            className="group text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Compass className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
             <span>Roadmap</span>
           </a>
           <a
             href="#newsletter"
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-md hover:shadow-blue-600/20 active:scale-95"
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-md hover:shadow-blue-600/20 active:scale-95 whitespace-nowrap"
           >
             <Mail className="w-3.5 h-3.5 text-blue-100" aria-hidden="true" />
             <span>Newsletter</span>
@@ -122,7 +129,7 @@ export function Header() {
         </div>
 
         {/* Mobile Hamburger Button */}
-        <div className="flex sm:hidden items-center">
+        <div className="flex lg:hidden items-center">
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
@@ -140,7 +147,7 @@ export function Header() {
       {isOpen && (
         <div
           id="mobile-nav"
-          className="sm:hidden border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-6 py-4 shadow-xl shadow-slate-900/5 transition-all"
+          className="lg:hidden border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-6 py-4 shadow-xl shadow-slate-900/5 transition-all"
         >
           <nav className="flex flex-col gap-2 font-mono text-xs">
             {/* Highlighted Quick Start Card */}
@@ -186,12 +193,20 @@ export function Header() {
                 <span>Workflow</span>
               </a>
               <a
-                href="#projects"
+                href="#agents"
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition-colors text-sm font-sans font-medium"
               >
-                <Boxes className="w-4 h-4 text-slate-400" />
-                <span>Projects</span>
+                <Bot className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                <span>Agents</span>
+              </a>
+              <a
+                href="#toolbox"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition-colors text-sm font-sans font-medium"
+              >
+                <Wrench className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                <span>Toolbox</span>
               </a>
               <a
                 href="#roadmap"

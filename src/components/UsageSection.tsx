@@ -277,7 +277,7 @@ export function UsageSection() {
         >
           <div className="p-5 sm:p-8 lg:p-10">
             <div className="grid gap-8 lg:grid-cols-[224px_1fr]">
-              <aside className="lg:sticky lg:top-24 self-start space-y-4">
+              <aside className="lg:sticky lg:top-[var(--sticky-content-offset)] self-start space-y-4">
                 <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-2xs">
                   <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                     Steps Outline
@@ -344,7 +344,7 @@ export function UsageSection() {
         >
           <div className="p-5 sm:p-8 lg:p-10">
             <div className="grid gap-8 lg:grid-cols-[224px_1fr]">
-              <aside className="lg:sticky lg:top-24 self-start space-y-4">
+              <aside className="lg:sticky lg:top-[var(--sticky-content-offset)] self-start space-y-4">
                 <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-2xs space-y-2.5">
                   <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Dashboard Guide

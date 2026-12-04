@@ -546,7 +546,7 @@ export function AvailableAgents() {
     <section
       id="agents"
       aria-labelledby="available-agents-heading"
-      className="mt-14 sm:mt-20 max-w-5xl lg:max-w-6xl mx-auto scroll-mt-32 text-left"
+      className="mt-14 sm:mt-20 max-w-5xl lg:max-w-6xl mx-auto scroll-mt-[var(--sticky-content-offset)] text-left"
     >
       {/* Unified Architectural Frame (mirrors Delivery Workflow frame) */}
       <div className="rounded-3xl bg-blue-100/70 ring-1 ring-blue-200 shadow-soft p-2 sm:p-2.5">

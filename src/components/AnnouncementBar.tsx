@@ -8,12 +8,10 @@ import {
 import { parseReleaseNotes } from "@/lib/release-notes";
 import { VersionBars, type VersionBarEntry } from "./VersionBar";
 
-// Thin sticky stack below the Header showing each agent's Current Release
-// (`simple-coding-agent` on top, `coding-agent` directly underneath).
-// Current Releases are resolved in parallel on the server; open/close toggle
-// state lives in the client VersionBars so opening one closes the other.
-// Each bar renders nothing while its repository has no Release (the API
-// answers `200 []` until the Release backfill runs).
+// Thin single-line sticky bar below the Header showing each agent's Current
+// Release side by side (`simple-coding-agent` and `coding-agent`), expanding
+// into a two-column "What's new" panel. Current Releases are resolved in
+// parallel on the server; an agent with no Release is omitted.
 export async function AnnouncementBar() {
   const now = new Date();
   const entries = (

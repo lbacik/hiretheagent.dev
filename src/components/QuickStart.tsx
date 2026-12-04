@@ -172,7 +172,7 @@ function Step({
   return (
     <li
       id={id}
-      className="relative pl-12 sm:pl-16 pb-10 last:pb-0 scroll-mt-28"
+      className="relative pl-12 sm:pl-16 pb-10 last:pb-0 scroll-mt-[var(--sticky-content-offset)]"
     >
       <span
         aria-hidden="true"

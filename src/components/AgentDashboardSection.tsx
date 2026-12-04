@@ -335,7 +335,7 @@ function Step({
   return (
     <li
       id={id}
-      className="relative pl-12 sm:pl-16 pb-10 last:pb-0 scroll-mt-28"
+      className="relative pl-12 sm:pl-16 pb-10 last:pb-0 scroll-mt-[var(--sticky-content-offset)]"
     >
       <span
         aria-hidden="true"
@@ -409,7 +409,7 @@ export function DashboardCarousel({
   }, [activeIdx, isPlaying, isActive]);
 
   return (
-    <div id={id} className={`${THEME.wrapper} scroll-mt-28`}>
+    <div id={id} className={`${THEME.wrapper} scroll-mt-[var(--sticky-content-offset)]`}>
       <div className="relative flex items-center justify-center gap-2 flex-wrap mb-4">
         <div className="flex items-center justify-center gap-2 flex-wrap">
           {DASHBOARD_SLIDES.map((s, idx) => (
@@ -541,7 +541,7 @@ export function DashboardDeploySection({
   const detailsTabId = `${idPrefix}-tab-details`;
 
   return (
-    <div id={`${idPrefix}-deploy`} className="mt-12 sm:mt-16 scroll-mt-24">
+    <div id={`${idPrefix}-deploy`} className="mt-12 sm:mt-16 scroll-mt-[var(--sticky-content-offset)]">
       <div className="flex flex-col gap-5 mb-8 sm:mb-10 pb-6 border-b border-slate-200/90">
         <div className="w-full">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono text-[11px] font-semibold mb-2">
@@ -756,7 +756,7 @@ export function DashboardDeploySection({
             </div>
           </div>
 
-          <div id={`${idPrefix}-compose-standalone`} className="scroll-mt-24">
+          <div id={`${idPrefix}-compose-standalone`} className="scroll-mt-[var(--sticky-content-offset)]">
             <div className="mb-6">
               <h4 className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-slate-950">
                 Standalone Docker Compose setup (without agent-forge)

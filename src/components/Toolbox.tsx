@@ -712,7 +712,7 @@ export function Toolbox() {
     <section
       id="toolbox"
       aria-labelledby="toolbox-heading"
-      className="mt-12 sm:mt-16 max-w-5xl lg:max-w-6xl mx-auto scroll-mt-32 text-left"
+      className="mt-12 sm:mt-16 max-w-5xl lg:max-w-6xl mx-auto scroll-mt-[var(--sticky-content-offset)] text-left"
     >
       {/* Open Section Header */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4 sm:mb-5 px-1">

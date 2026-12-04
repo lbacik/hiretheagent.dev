@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown } from "lucide-react";
 
 import type { AgentRepo } from "@/lib/releases";
@@ -45,10 +45,10 @@ function ReleaseNotesView({ notes }: { notes: ReleaseNotes }) {
           <ul className="space-y-1 text-sm text-slate-700">
             {category.changes.map((change) => (
               <li key={change.prNumber} className="flex gap-2">
-                <span aria-hidden="true" className="text-slate-400">
+                <span aria-hidden="true" className="text-slate-400 shrink-0">
                   –
                 </span>
-                <span>
+                <span className="min-w-0 break-words">
                   <ChangeTitle title={change.title} />{" "}
                   <a
                     href={change.prUrl}
@@ -68,54 +68,96 @@ function ReleaseNotesView({ notes }: { notes: ReleaseNotes }) {
   );
 }
 
-export function VersionBarRow({
+function AgentReleaseSummary({
   agent,
   release,
-  open,
-  onToggle,
-  onClose,
-  zIndexClass,
 }: {
   agent: AgentRepo;
   release: VersionBarRelease;
-  open: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-  zIndexClass: string;
 }) {
-  const changeLogHref =
-    agent === "simple-coding-agent" ? "#changelog" : `#changelog-${agent}`;
+  return (
+    <span className="inline-flex items-center gap-1.5 sm:gap-2 text-slate-600 min-w-0">
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+          release.fresh ? "bg-emerald-500" : "bg-slate-400"
+        }`}
+      />
+      <span className="truncate">{agent}</span>
+      {agent === "coding-agent" && (
+        <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+          Beta
+        </span>
+      )}
+      <span className="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-1.5 py-px font-semibold text-slate-900">
+        {release.name}
+      </span>
+      <span className="hidden lg:inline shrink-0 text-slate-400">
+        {release.date}
+      </span>
+    </span>
+  );
+}
+
+export function VersionBars({ entries }: { entries: VersionBarEntry[] }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open]);
+
+  const toggleId =
+    entries.length === 1 ? entries[0].agent : "all";
 
   return (
     <div
-      data-version-bar={agent}
-      className={`relative ${zIndexClass} bg-white/90 backdrop-blur-md border-b border-slate-200/90`}
+      ref={containerRef}
+      data-version-bar=""
+      className="sticky top-16 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/90"
     >
-      <div className="max-w-6xl mx-auto px-6 h-8 flex items-center justify-between text-xs font-mono">
-        <span className="inline-flex items-center gap-2 text-slate-600 min-w-0">
-          <span
-            aria-hidden="true"
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${release.fresh ? "bg-emerald-500" : "bg-slate-400"}`}
-          />
-          <span className="truncate">{agent}</span>
-          {agent === "coding-agent" && (
-            <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-blue-700">
-              Beta
-            </span>
-          )}
-          <span className="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-1.5 py-px font-semibold text-slate-900">
-            {release.name}
-          </span>
-          <span className="hidden sm:inline shrink-0 text-slate-400">
-            {release.date}
-          </span>
-        </span>
+      <div className="max-w-6xl mx-auto px-6 py-1.5 sm:py-0 sm:h-8 flex items-center justify-between gap-3 text-xs font-mono">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+          {entries.map((entry, index) => (
+            <Fragment key={entry.agent}>
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline-block h-3.5 w-px bg-slate-300/80 shrink-0"
+                />
+              )}
+              <AgentReleaseSummary
+                agent={entry.agent}
+                release={entry.release}
+              />
+            </Fragment>
+          ))}
+        </div>
+
         <button
           type="button"
-          data-version-bar-toggle={agent}
-          onClick={onToggle}
+          data-version-bar-toggle={toggleId}
+          onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="inline-flex shrink-0 items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+          aria-controls="version-bar-details"
+          className="inline-flex shrink-0 items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
         >
           What&apos;s new
           <ChevronDown
@@ -125,79 +167,90 @@ export function VersionBarRow({
       </div>
 
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-slate-200 bg-white shadow-lg shadow-slate-900/5">
-          <div className="max-w-6xl mx-auto px-6 py-4 sm:flex sm:justify-end">
-            <div className="sm:w-96 text-left">
-              <ReleaseNotesView notes={release.notes} />
-              <div className="flex items-center gap-4 pt-2 border-t border-slate-100 text-xs font-mono">
-                <a
-                  href={changeLogHref}
-                  onClick={onClose}
-                  className="inline-flex items-center text-blue-600 hover:text-blue-700 font-semibold"
-                >
-                  Full Change log
-                  <ArrowDown className="w-3.5 h-3.5 ml-0.5" />
-                </a>
-                <a
-                  href={release.htmlUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center text-slate-500 hover:text-slate-700"
-                >
-                  Release on GitHub
-                  <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
-                </a>
-              </div>
+        <div
+          id="version-bar-details"
+          className="absolute inset-x-0 top-full border-b border-slate-200 bg-white shadow-lg shadow-slate-900/5 max-h-[calc(100dvh-7rem)] overflow-y-auto"
+        >
+          <div className="max-w-6xl mx-auto px-6 py-5">
+            <div
+              className={`grid grid-cols-1 gap-6 ${
+                entries.length > 1
+                  ? "md:grid-cols-2 md:gap-0 md:divide-x md:divide-slate-200/80"
+                  : "sm:max-w-md sm:ml-auto"
+              }`}
+            >
+              {entries.map((entry, index) => {
+                const changeLogHref =
+                  entry.agent === "simple-coding-agent"
+                    ? "#changelog"
+                    : `#changelog-${entry.agent}`;
+
+                return (
+                  <div
+                    key={entry.agent}
+                    className={`min-w-0 flex flex-col justify-between text-left ${
+                      entries.length > 1
+                        ? index === 0
+                          ? "md:pr-8"
+                          : "pt-5 border-t border-slate-100 md:pt-0 md:border-t-0 md:pl-8"
+                        : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 pb-3 mb-3 border-b border-slate-100 text-xs font-mono">
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            entry.release.fresh
+                              ? "bg-emerald-500"
+                              : "bg-slate-400"
+                          }`}
+                        />
+                        <span className="font-semibold text-slate-900">
+                          {entry.agent}
+                        </span>
+                        {entry.agent === "coding-agent" && (
+                          <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                            Beta
+                          </span>
+                        )}
+                        <span className="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-1.5 py-px font-semibold text-slate-900">
+                          {entry.release.name}
+                        </span>
+                        <span className="text-slate-400">
+                          {entry.release.date}
+                        </span>
+                      </div>
+
+                      <ReleaseNotesView notes={entry.release.notes} />
+                    </div>
+
+                    <div className="flex items-center gap-4 pt-3 mt-1 border-t border-slate-100 text-xs font-mono">
+                      <a
+                        href={changeLogHref}
+                        onClick={() => setOpen(false)}
+                        className="inline-flex items-center text-blue-600 hover:text-blue-700 font-semibold"
+                      >
+                        Full Change log
+                        <ArrowDown className="w-3.5 h-3.5 ml-0.5" />
+                      </a>
+                      <a
+                        href={entry.release.htmlUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center text-slate-500 hover:text-slate-700"
+                      >
+                        Release on GitHub
+                        <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-export function VersionBars({ entries }: { entries: VersionBarEntry[] }) {
-  const [openAgent, setOpenAgent] = useState<AgentRepo | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!openAgent) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenAgent(null);
-    };
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setOpenAgent(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [openAgent]);
-
-  return (
-    <div ref={containerRef} className="sticky top-16 z-20">
-      {entries.map((entry, index) => (
-        <VersionBarRow
-          key={entry.agent}
-          agent={entry.agent}
-          release={entry.release}
-          open={openAgent === entry.agent}
-          onToggle={() =>
-            setOpenAgent((current) =>
-              current === entry.agent ? null : entry.agent,
-            )
-          }
-          onClose={() => setOpenAgent(null)}
-          zIndexClass={index === 0 ? "z-20" : "z-10"}
-        />
-      ))}
     </div>
   );
 }

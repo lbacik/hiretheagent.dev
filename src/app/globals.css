@@ -9,6 +9,13 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  /* Sticky header (h-16 + 1px border) plus the single-line VersionBar (h-8 + 1px border) when rendered. */
+  --sticky-chrome-height: calc(4rem + 1px);
+  --sticky-content-offset: calc(var(--sticky-chrome-height) + 1.25rem);
+}
+
+:root:has([data-version-bar]) {
+  --sticky-chrome-height: calc(6rem + 1px);
 }
 
 body {
