@@ -22,10 +22,10 @@ import {
   Network,
   User,
   Bot,
-  Copy,
-  Check,
+  Wrench,
+  Zap,
+  ArrowDown,
   X,
-  AlertTriangle,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -995,9 +995,7 @@ export function InteractiveWorkflow() {
                 <div className="lg:col-span-7">
                   {activeStep === 0 && <IdeaMockSimulation />}
                   {activeStep === 1 && <PlanningMockSimulation />}
-                  {activeStep === 2 && (
-                    <ImplementationMockSimulation onOpenDiagram={openZoomedDiagram} />
-                  )}
+                  {activeStep === 2 && <ImplementationMockSimulation />}
                   {activeStep === 3 && (
                     <ReviewMockSimulation
                       mergeApproved={mergeApproved}
@@ -2379,328 +2377,158 @@ function PlanningMockSimulation() {
   );
 }
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="p-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200/80 transition-colors cursor-pointer shrink-0"
-      title="Copy to clipboard"
-      aria-label="Copy command"
-    >
-      {copied ? (
-        <Check className="w-3.5 h-3.5 text-emerald-600" />
-      ) : (
-        <Copy className="w-3.5 h-3.5 opacity-70" />
-      )}
-    </button>
-  );
-}
-
-function ImplementationMockSimulation({
-  onOpenDiagram,
-}: {
-  onOpenDiagram: (diag: { src: string; title: string; desc?: string }) => void;
-}) {
+function ImplementationMockSimulation() {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col h-full font-mono text-xs text-slate-800">
       {/* Top Header Bar */}
-      <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Bot className="w-3.5 h-3.5 text-emerald-600" />
+      <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Bot className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
           <span className="text-[11px] text-slate-700 font-semibold">
             Stage 03 · Autonomous Coding Agents
           </span>
         </div>
-        <span className="text-[10px] bg-white text-slate-600 border border-slate-200 px-2 py-0.5 rounded font-mono font-medium shadow-2xs">
-          Sid (Production) vs Rex (Beta)
+        <span className="hidden sm:inline-flex text-[10px] bg-white text-slate-600 border border-slate-200 px-2 py-0.5 rounded font-mono font-medium shadow-2xs shrink-0">
+          Agents · Toolbox · Usage
         </span>
       </div>
 
-      {/* 2-Column Split: Agent Sid & Agent Rex */}
-      <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 flex-1 bg-white">
-        {/* Column 1: Agent Sid */}
-        <div className="md:col-span-7 flex flex-col space-y-4">
-          {/* Sid Header */}
-          <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display font-bold text-slate-950 text-base">Sid</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">
-                  Production
-                </span>
+      {/* Three Horizontal Navigation Rows */}
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 bg-white">
+        {/* Row 1: Agent Capabilities Comparison */}
+        <a
+          href="#agents"
+          className="group flex-1 block rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        >
+          <article className="h-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
+                <Bot className="w-4 h-4" aria-hidden="true" />
               </div>
-              <div className="mt-1 flex items-center gap-1.5 text-xs font-mono text-slate-500">
-                <span>Repo:</span>
-                <a
-                  href="https://github.com/lbacik/simple-coding-agent"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-0.5 font-medium"
-                >
-                  <span>simple-coding-agent</span>
-                  <ExternalLink className="w-3 h-3 opacity-70" />
-                </a>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                    01 · Agents
+                  </span>
+                  <h4 className="font-display font-bold text-slate-950 text-sm leading-snug group-hover:text-emerald-800 transition-colors">
+                    Available Agents Comparison
+                  </h4>
+                </div>
+                <p className="text-xs font-sans text-slate-600 leading-relaxed">
+                  A side-by-side comparison of agent capabilities, execution lifecycles, and config shapes is available in the section below.
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] font-mono text-slate-600">
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    simple-coding-agent
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    coding-agent
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <Bot className="w-4 h-4" />
-            </div>
-          </div>
-
-          {/* 1. Built on Agent SDK */}
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <span className="text-emerald-600 font-mono font-bold">1.</span>
-              <span>Built on</span>
-              <a
-                href="https://code.claude.com/docs/en/agent-sdk/overview"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 font-mono font-bold"
-              >
-                <span>Agent SDK</span>
-                <ExternalLink className="w-3 h-3 opacity-70" />
-              </a>
             </div>
 
-            {/* Stack Diagram Preview */}
-            <div
-              onClick={() =>
-                onOpenDiagram({
-                  src: "/charts/agent-stack-en.svg",
-                  title: "Agent Execution Stack (simple-coding-agent)",
-                  desc: "Dependency direction: Python agent → Claude Agent SDK → Claude Code runtime & execution loop",
-                })
-              }
-              className="group relative rounded-xl border border-slate-200 overflow-hidden bg-white cursor-pointer hover:border-emerald-500 transition-all shadow-2xs"
-              title="Click to enlarge Execution Stack diagram"
-            >
-              <Image
-                src="/charts/agent-stack-en.svg"
-                alt="Agent execution stack diagram"
-                width={1440}
-                height={650}
-                className="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+            <span className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center shrink-0 sm:min-w-[144px] px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 font-mono text-[11px] font-semibold transition-colors shadow-2xs">
+              <span>Compare agents</span>
+              <ArrowDown
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5"
+                aria-hidden="true"
               />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition-colors flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/90 text-white text-[10px] font-mono px-2.5 py-1 rounded-md shadow border border-slate-700 flex items-center gap-1">
-                  <Maximize2 className="w-3 h-3 text-emerald-400" />
-                  <span>Click to enlarge</span>
-                </span>
-              </div>
-            </div>
+            </span>
+          </article>
+        </a>
 
-            {/* Details: agent-lifecycle-en.svg thumbnail */}
-            <button
-              type="button"
-              onClick={() =>
-                onOpenDiagram({
-                  src: "/charts/agent-lifecycle-en.svg",
-                  title: "Agent Work Cycle: simple-coding-agent",
-                  desc: "Detailed lifecycle state machine: Startup, Polling, Claimed, Model Running (TDD, implement, code-review), Push & Outcomes",
-                })
-              }
-              className="group w-full flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition-all text-left cursor-pointer"
-            >
-              <div className="w-14 h-10 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 relative shadow-2xs">
-                <Image
-                  src="/charts/agent-lifecycle-en.svg"
-                  alt="Agent lifecycle diagram thumbnail"
-                  width={1600}
-                  height={1540}
-                  className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity"
-                />
+        {/* Row 2: Toolbox */}
+        <a
+          href="#toolbox"
+          className="group flex-1 block rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-300 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <article className="h-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0 shadow-2xs">
+                <Wrench className="w-4 h-4" aria-hidden="true" />
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-800 group-hover:text-emerald-700 transition-colors">
-                  <span>Details: Work cycle &amp; lifecycle</span>
-                  <Maximize2 className="w-3 h-3 opacity-70 text-slate-400" />
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-700">
+                    02 · Tools
+                  </span>
+                  <h4 className="font-display font-bold text-slate-950 text-sm leading-snug group-hover:text-blue-800 transition-colors">
+                    Toolbox
+                  </h4>
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">
-                  Click to view full lifecycle state machine
+                <p className="text-xs font-sans text-slate-600 leading-relaxed">
+                  Browse the list of available tools for working with coding agents — provision Docker pools, monitor runs, orchestrate workers, and reuse workflows.
                 </p>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] font-mono text-slate-600">
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    agent-forge
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    agent-dashboard
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    agent-orchestrator
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    agent-workflows
+                  </span>
+                </div>
               </div>
-            </button>
-          </div>
-
-          {/* 2. Managed by Agent Forge skills */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-200">
-            <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <span className="text-emerald-600 font-mono font-bold">2.</span>
-              <span>Managed by</span>
-              <a
-                href="https://github.com/lbacik/agent-forge"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 font-mono font-bold"
-              >
-                <span>Agent Forge</span>
-                <ExternalLink className="w-3 h-3 opacity-70" />
-              </a>
-              <span>skills</span>
             </div>
 
-            {/* Agent Forge diagram thumbnail */}
-            <button
-              type="button"
-              onClick={() =>
-                onOpenDiagram({
-                  src: "/charts/agent-forge-en.svg",
-                  title: "Agent Forge — Prepare, Build and Operate Agent",
-                  desc: "Architecture: create-agent, generate Dockerfile & Compose, run agent container with persistent volume",
-                })
-              }
-              className="group w-full flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 hover:shadow-sm transition-all text-left cursor-pointer"
-            >
-              <div className="w-14 h-10 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 relative shadow-2xs">
-                <Image
-                  src="/charts/agent-forge-en.svg"
-                  alt="Agent Forge diagram thumbnail"
-                  width={1600}
-                  height={1060}
-                  className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity"
-                />
+            <span className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center shrink-0 sm:min-w-[144px] px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-blue-700 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 font-mono text-[11px] font-semibold transition-colors shadow-2xs">
+              <span>Explore Toolbox</span>
+              <ArrowDown
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </article>
+        </a>
+
+        {/* Row 3: Usage / Quick start */}
+        <a
+          href="#quick-start"
+          className="group flex-1 block rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/50 hover:border-indigo-300 transition-all shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          <article className="h-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0 shadow-2xs">
+                <Zap className="w-4 h-4" aria-hidden="true" />
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-800 group-hover:text-blue-700 transition-colors">
-                  <span>Agent Forge Architecture</span>
-                  <Maximize2 className="w-3 h-3 opacity-70 text-slate-400" />
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700">
+                    03 · Usage
+                  </span>
+                  <h4 className="font-display font-bold text-slate-950 text-sm leading-snug group-hover:text-indigo-800 transition-colors">
+                    Quick start
+                  </h4>
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">
-                  Click to enlarge Agent Forge diagram
+                <p className="text-xs font-sans text-slate-600 leading-relaxed">
+                  Follow the step-by-step Quick start guide to spin up a Dockerized worker or multi-worker pool with <span className="font-mono text-[11px] text-slate-800 whitespace-nowrap">agent-forge</span> and <span className="font-mono text-[11px] text-slate-800 whitespace-nowrap">agentctl</span>.
                 </p>
-              </div>
-            </button>
-
-            {/* Operations a, b, c */}
-            <div className="space-y-2 pt-1 text-[11px] font-mono">
-              {/* a. Create agent (skill) */}
-              <div className="bg-slate-50/70 rounded-xl p-2.5 border border-slate-200 shadow-2xs">
-                <div className="text-[10px] text-slate-500 font-sans font-semibold mb-0.5">
-                  a. Create agent:
-                </div>
-                <div className="text-slate-900 flex items-center justify-between gap-1">
-                  <code className="text-[10.5px] truncate select-all">
-                    <span className="text-blue-600 font-bold">/create-agent</span>{" "}
-                    <span className="text-amber-800 font-semibold">&#123;target-repo&#125;</span>
-                  </code>
-                  <CopyButton text="/create-agent {target-repository}" />
-                </div>
-                <p className="text-[9.5px] text-slate-500 font-sans mt-0.5 leading-tight">
-                  &#123;target application repository the agent will work on&#125;
-                </p>
-              </div>
-
-              {/* b. Launch (CLI) */}
-              <div className="bg-slate-50/70 rounded-xl p-2.5 border border-slate-200 shadow-2xs">
-                <div className="text-[10px] text-slate-500 font-sans font-semibold mb-0.5">
-                  b. Launch:
-                </div>
-                <div className="text-slate-900 flex items-center justify-between gap-1">
-                  <code className="text-[10.5px] truncate select-all">
-                    <span className="text-slate-400 font-semibold">$</span>{" "}
-                    <span className="text-emerald-700 font-bold">docker compose up --build -d</span>
-                  </code>
-                  <CopyButton text="docker compose up --build -d" />
-                </div>
-              </div>
-
-              {/* c. Debug (skill) */}
-              <div className="bg-slate-50/70 rounded-xl p-2.5 border border-slate-200 shadow-2xs">
-                <div className="text-[10px] text-slate-500 font-sans font-semibold mb-0.5">
-                  c. Debug (troubleshooting: &ldquo;what happened?&rdquo;):
-                </div>
-                <div className="text-slate-900 flex items-center justify-between gap-1">
-                  <code className="text-[10.5px] truncate select-all">
-                    <span className="text-blue-600 font-bold">/debug-agent</span>{" "}
-                    <span className="text-amber-800 font-semibold">link-to-gh-issue</span>
-                  </code>
-                  <CopyButton text="/debug-agent link-to-gh-issue" />
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] font-mono text-slate-600">
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    6 steps
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200">
+                    Instance &amp; Pool Setup
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Column 2: Agent Rex */}
-        <div className="md:col-span-5 flex flex-col justify-between space-y-4 pt-6 border-t border-slate-200 md:border-t-0 md:pt-0 relative">
-          {/* Rex Header */}
-          <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display font-bold text-slate-950 text-base">Rex</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 font-semibold">
-                  Beta
-                </span>
-              </div>
-              <div className="mt-1 flex items-center gap-1.5 text-xs font-mono text-slate-500">
-                <span>Repo:</span>
-                <a
-                  href="https://github.com/lbacik/coding-agent"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-0.5 font-medium"
-                >
-                  <span>coding-agent</span>
-                  <ExternalLink className="w-3 h-3 opacity-70" />
-                </a>
-              </div>
-            </div>
-            <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <Bot className="w-4 h-4" />
-            </div>
-          </div>
-
-          {/* Centered Warning / Early Development Block with Localized Divider Line */}
-          <div className="relative my-auto py-2">
-            {/* Subtle vertical divider between Sid and Rex, only alongside this block */}
-            <div
-              className="hidden md:block absolute -left-3 lg:-left-4 -top-6 -bottom-6 w-px bg-gradient-to-b from-transparent via-slate-300 to-transparent"
-              aria-hidden="true"
-            />
-
-            <div className="py-8 px-4 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-950 text-center flex flex-col items-center justify-center space-y-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shadow-xs">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-display font-bold text-amber-950 text-sm">
-                  Available in Beta
-                </div>
-                <p className="text-xs text-amber-900 leading-relaxed font-sans max-w-xs mx-auto">
-                  Uses{" "}
-                  <a
-                    href="https://www.langchain.com/langgraph"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-950 font-bold underline underline-offset-2 hover:text-amber-800 inline-flex items-center gap-0.5"
-                  >
-                    <span>LangChain / LangGraph</span>
-                    <ExternalLink className="w-3 h-3 opacity-70" />
-                  </a>{" "}
-                  — graph-driven workflows, currently in beta testing.
-                </p>
-              </div>
-
-              <div className="pt-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-blue-700 uppercase tracking-wide bg-blue-100 border border-blue-200 px-3.5 py-1.5 rounded-lg shadow-2xs">
-                  <span>Beta · Expect breaking changes</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+            <span className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center shrink-0 sm:min-w-[144px] px-3 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 font-mono text-[11px] font-semibold transition-colors shadow-2xs">
+              <span>Quick start</span>
+              <ArrowDown
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </article>
+        </a>
       </div>
     </div>
   );
