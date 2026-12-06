@@ -18,7 +18,7 @@ export type Article = {
   description: string;
   /** Topic tags displayed in the card footer. */
   tags: string[];
-  /** Estimated reading time label on Medium. */
+  /** Estimated reading time displayed on the card. */
   readingTime: string;
 };
 
@@ -53,12 +53,22 @@ const ARTICLES: Article[] = [
     tags: ["Claude Agent SDK", "LiteLLM", "Architecture"],
     readingTime: "6 min read",
   },
+  {
+    title: "(Coding-)Agent — Attempt 2",
+    url: "https://lbacik.medium.com/coding-agent-attempt-2-532700abe561",
+    publishedAt: "2026-12-06",
+    subtitle: "Configurable workflows",
+    description:
+      "How coding-agent runs separate YAML workflows for triage, implementation, and merge. The article explains how each workflow sets its models, skills, routing, and execution limits.",
+    tags: ["Coding Agent", "LangChain", "Workflows"],
+    readingTime: "5 min read",
+  },
 ];
 
 /**
- * Returns all Articles sorted by publishedAt, oldest first. This is the only
+ * Returns all Articles sorted by publishedAt, newest first. This is the only
  * function the UI reads from.
  */
 export function getArticles(): Article[] {
-  return [...ARTICLES].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  return [...ARTICLES].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }

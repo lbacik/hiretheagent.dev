@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
-import { getArticles } from "@/lib/articles";
+import { getArticles, type Article } from "@/lib/articles";
 
 // Medium's mark from Simple Icons 16.35.0 (icons/medium.svg,
 // sourced from Medium's brand guidelines). Inlined to avoid a dependency
@@ -46,69 +46,80 @@ export function Articles() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-left">
-          {articles.map((article) => (
-            <a
+        <div className="grid grid-cols-1 gap-4 text-left sm:gap-5 md:grid-cols-3">
+          {articles.map((article, index) => (
+            <ArticleCard
               key={article.url}
-              href={article.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-umami-event="article-click"
-              data-umami-event-title={article.title}
-              className="group rounded-2xl bg-white/95 hover:bg-white border border-slate-200/90 hover:border-blue-400 p-5 sm:p-6 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-200 flex flex-col justify-between min-h-[290px]"
-            >
-              <article className="flex flex-col flex-1 justify-between">
-                <div>
-                  {/* Top Meta Row: Medium badge + date & read time */}
-                  <div className="flex items-center justify-between gap-2 mb-3.5">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 group-hover:bg-slate-900 text-slate-800 group-hover:text-white text-[11px] font-mono font-semibold transition-colors">
-                      <MediumMark className="w-3.5 h-3.5 fill-current" />
-                      <span>Medium</span>
-                    </span>
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-                      <span>{formatPublishedDate(article.publishedAt)}</span>
-                      <span>•</span>
-                      <span>{article.readingTime}</span>
-                    </div>
-                  </div>
-
-                  {/* Title & Subtitle */}
-                  <h3 className="font-display font-bold text-lg text-slate-950 group-hover:text-blue-600 transition-colors leading-snug">
-                    {article.title}
-                  </h3>
-                  <p className="mt-1 text-xs font-mono font-semibold text-blue-700">
-                    {article.subtitle}
-                  </p>
-
-                  {/* Context Description */}
-                  <p className="mt-3 text-xs sm:text-[13px] text-slate-600 leading-relaxed font-sans">
-                    {article.description}
-                  </p>
-                </div>
-
-                {/* Footer: Topic Tags + CTA */}
-                <footer className="mt-5 pt-4 border-t border-slate-100 space-y-3">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {article.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[10px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
-                    <span>Read full article</span>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </div>
-                </footer>
-              </article>
-            </a>
+              article={article}
+              compact={index >= 3}
+            />
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function ArticleCard({ article, compact }: { article: Article; compact: boolean }) {
+  return (
+    <a
+      href={article.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-umami-event="article-click"
+      data-umami-event-title={article.title}
+      className={`group flex flex-col rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm transition-all duration-200 hover:border-blue-400 hover:bg-white hover:shadow-xl hover:shadow-blue-500/5 ${
+        compact ? "p-4" : "min-h-[290px] p-5 sm:p-6"
+      }`}
+    >
+      <article className="flex flex-col flex-1 justify-between">
+        <div>
+          {/* Top Meta Row: Medium badge + date & read time */}
+          <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? "mb-2" : "mb-3.5"}`}>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 group-hover:bg-slate-900 text-slate-800 group-hover:text-white text-[11px] font-mono font-semibold transition-colors">
+              <MediumMark className="w-3.5 h-3.5 fill-current" />
+              <span>Medium</span>
+            </span>
+            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+              <span>{formatPublishedDate(article.publishedAt)}</span>
+              <span>•</span>
+              <span>{article.readingTime}</span>
+            </div>
+          </div>
+
+          {/* Title & Subtitle */}
+          <h3 className={`font-display font-bold leading-snug text-slate-950 transition-colors group-hover:text-blue-600 ${compact ? "text-base" : "text-lg"}`}>
+            {article.title}
+          </h3>
+          <p className="mt-1 text-xs font-mono font-semibold text-blue-700">
+            {article.subtitle}
+          </p>
+
+          {/* Context Description */}
+          <p className={`font-sans text-xs leading-relaxed text-slate-600 ${compact ? "mt-2" : "mt-3 sm:text-[13px]"}`}>
+            {article.description}
+          </p>
+        </div>
+
+        {/* Footer: Topic Tags + CTA */}
+        <footer className={`border-t border-slate-100 ${compact ? "mt-3 space-y-2 pt-2" : "mt-5 space-y-3 pt-4"}`}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {article.tags.map((tag) => (
+              <span
+                key={tag}
+                className="font-mono text-[10px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
+            <span>Read full article</span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
+        </footer>
+      </article>
+    </a>
   );
 }
