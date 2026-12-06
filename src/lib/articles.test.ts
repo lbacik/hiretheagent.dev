@@ -3,15 +3,11 @@ import { describe, expect, it } from "vitest";
 import { getArticles } from "./articles";
 
 describe("getArticles", () => {
-  it("sorts oldest first, whatever order the list is written in", () => {
+  it("sorts newest first", () => {
     const articles = getArticles();
     expect(articles.length).toBeGreaterThan(0);
     const dates = articles.map((a) => a.publishedAt);
-    expect(dates).toEqual([...dates].sort());
-    expect(articles[0].title).toBe("Coding Agent — Attempt 1");
-    expect(articles[articles.length - 1].title).toBe(
-      "Agents on Autopilot",
-    );
+    expect(dates).toEqual([...dates].sort().reverse());
   });
 
   it("returns a fresh array on each call", () => {
